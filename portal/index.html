@@ -419,6 +419,7 @@ tr.clic{cursor:pointer} tr.clic:hover td{background:var(--hover)}
 <div id="capas"></div>
 
 <script src="exportar-excel.js"></script>
+<script src="apps.js"></script>
 <script>
 /* =====================================================================
    PORTAL YUPASOFT
@@ -441,6 +442,7 @@ const esperar = ms => new Promise(r => setTimeout(r, ms));
 /* ---------- sesión y conexión ---------- */
 let ses = null;
 try{ ses = JSON.parse(leerLS('yv_sesion') || 'null'); }catch(e){ ses = null; }
+window.addEventListener('storage', e => { if (e.key === 'yv_sesion') { try { ses = JSON.parse(e.newValue || 'null'); } catch (x) { } } });      // otra herramienta abierta renovó o cerró la sesión
 function guardarSesion(s){ ses = s; grabarLS('yv_sesion', s ? JSON.stringify(s) : null); }
 async function sb(path, opts = {}, conSesion = true){
   const h = Object.assign({'apikey': SB_KEY, 'Content-Type': 'application/json'}, opts.headers || {});
@@ -458,13 +460,18 @@ const rpc = (fn, args, conSesion = true) => sb('/rest/v1/rpc/' + fn, {method:'PO
 let refrescando = null;
 async function asegurarToken(){
   if (!ses || ses.expires_at - Date.now()/1000 > 90) return;
-  if (!refrescando) refrescando = (async () => {
+  // Varias herramientas pueden estar abiertas a la vez: solo una renueva la sesión y las demás toman la nueva
+  const conCandado = f => navigator.locks ? navigator.locks.request('yv_token', f) : Promise.resolve().then(f);
+  if (!refrescando) refrescando = conCandado(async () => {
     try{
+      const g = JSON.parse(leerLS('yv_sesion') || 'null');
+      if (g && g.expires_at - Date.now()/1000 > 90){ ses = g; return; }
+      if (!ses) return;
       const d = await sb('/auth/v1/token?grant_type=refresh_token', {method:'POST', body: JSON.stringify({refresh_token: ses.refresh_token})}, false);
       guardarSesion({access_token: d.access_token, refresh_token: d.refresh_token, expires_at: Date.now()/1000 + d.expires_in});
     }catch(e){ if (e.status && e.status >= 400 && e.status < 500) guardarSesion(null); }
     finally{ refrescando = null; }
-  })();
+  });
   await refrescando;
 }
 async function llamarFuncion(cuerpo){
@@ -690,7 +697,9 @@ function estadoHerramienta(h, esAdmin){
   return {ok: true, chip, motivo: ''};
 }
 function urlHerramienta(h){
-  const u = new URL(h.url, location.href);
+  // En computadora, las herramientas que se pueden usar juntas se abren en el espacio con panel izquierdo (apps.js)
+  const junta = window.YupaApps && YupaApps.vaAlEspacio(P, h.id);
+  const u = new URL(junta ? './espacio.html?app=' + encodeURIComponent(h.id) : h.url, location.href);
   if (P && P.como && P.empresa) u.searchParams.set('como', P.empresa.id);
   return u.href;
 }

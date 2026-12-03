@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Proyector Yupasoft</title>
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#000000">
+<style>
+/* Ventana única de proyección (Yupavideo + Yupaletras). No pide cuenta ni guarda nada: muestra lo que le entrega la página que la abrió.
+   Sin textos ni botones a propósito. Pantalla completa: doble clic, F o F11. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+.src{position:absolute;overflow:hidden;background:#000;opacity:0;visibility:hidden;left:0;top:0;width:100%;height:100%}
+.src.on{opacity:1;visibility:visible;transition:opacity .25s}
+/* Las letras escondidas se siguen cargando: así el cambio es instantáneo */
+#s-letras:not(.on){visibility:visible;opacity:0;pointer-events:none;z-index:-1}
+.src video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.llenar .src video{object-fit:cover}
+.src iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Sin señal: fondo azul con la cruz blanca al 6 %, igual que en Yupaletras */
+.src .sin{position:absolute;inset:0;background:#0C1A2E;display:flex;align-items:center;justify-content:center}
+.src .sin svg{width:min(100%,100vh);height:100%;opacity:.06}
+.src.con .sin{display:none}
+#negro{position:fixed;inset:0;background:#000;z-index:9}
+[hidden]{display:none!important}
+.sinraton,.sinraton *{cursor:none!important}
+</style>
+</head>
+<body>
+<div id="esc"></div>
+<audio id="son" autoplay muted></audio>
+<div id="negro" hidden></div>
+<script>
+'use strict';
+const CRUZ = '<div class="sin"><svg viewBox="0 0 1300 1300" aria-hidden="true"><path fill="#fff" d="M610 340h80v180h145v80H690v360h-80V600H465v-80h145z"/></svg></div>';
+const G = { '1': [[0,0,100,100]], '2': [[0,0,50,100],[50,0,50,100]], '2g': [[0,0,66.6667,100],[66.6667,0,33.3333,100]],
+  '3': [[0,0,66.6667,100],[66.6667,0,33.3333,50],[66.6667,50,33.3333,50]], '3c': [[0,0,33.3333,100],[33.3333,0,33.3334,100],[66.6667,0,33.3333,100]] };
+const $ = id => document.getElementById(id);
+const S = {};
+['prog', 'cam1', 'cam2', 'cam3'].forEach(k => { const d = document.createElement('div'); d.className = 'src'; d.id = 's-' + k; d.innerHTML = '<video autoplay playsinline muted tabindex="-1"></video>' + CRUZ; $('esc').appendChild(d); S[k] = d; });
+{ const d = document.createElement('div'); d.className = 'src con'; d.id = 's-letras'; $('esc').appendChild(d); S.letras = d; }
+function letras() {
+  let f = S.letras.firstChild;
+  if (!f) { f = document.createElement('iframe'); f.title = 'Yupaletras'; f.allow = 'autoplay; fullscreen'; f.src = '../yupaletras/proyector.html'; S.letras.appendChild(f); }
+  return f.contentWindow;
+}
+function video(k, flujo) {
+  const d = S[k], v = d.firstChild, hay = !!(flujo && flujo.getVideoTracks().some(t => t.readyState === 'live'));
+  d.classList.toggle('con', hay);
+  const n = hay ? flujo : null;
+  if (v.srcObject !== n) { v.srcObject = n; if (n) v.play().catch(() => { }); }
+}
+let sonDe = null, dueno = null, espacio = false;
+window.ypRecibir = e => {
+  const z = G[e.dis] || G['1'], F = e.fuentes || {}, cam = n => { const c = (F.cams || []).find(x => x.num === n); return c ? c.stream : null; };
+  const vis = e.pan.slice(0, z.length);
+  document.body.classList.toggle('llenar', !!e.llenar);
+  // Solo se conecta lo que se ve: un video escondido no gasta
+  for (const k of ['prog', 'cam1', 'cam2', 'cam3']) video(k, vis.includes(k) ? (k === 'prog' ? F.prog : cam(+k[3])) : null);
+  if (vis.includes('letras') || espacio) letras();
+  for (const k in S) {
+    const i = vis.indexOf(k); S[k].classList.toggle('on', i >= 0);
+    if (i >= 0) { const [x, y, w, h] = z[i]; Object.assign(S[k].style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' }); }
+  }
+  // Un video de Yupaletras conserva su propio sonido; aquí solo va el de Yupavideo, si se pide
+  const a = $('son'), pista = F.prog ? F.prog.getAudioTracks()[0] || null : null;
+  if (pista !== sonDe) { sonDe = pista; a.srcObject = pista ? new MediaStream([pista]) : null; }
+  a.muted = !e.son; if (e.son && a.srcObject) a.play().catch(() => { });
+  $('negro').hidden = !e.negro;
+};
+// «Mostrar una ventana» de Yupaletras entrega su imagen aquí; se pasa al marco de las letras
+Object.defineProperty(window, 'ylVentana', { get() { try { const w = letras(); return typeof w.ylVentana === 'function' ? (f, k) => w.ylVentana(f, k) : undefined; } catch (e) { return undefined; } } });
+window.ylVk = () => { try { return letras().ylVk(); } catch (e) { return null; } };
+
+/* ---------- Conexión con la página que abrió esta ventana (si esa página se recarga, se vuelve a tomar sola) ---------- */
+function buscar() {
+  try {
+    const o = window.opener; if (!o || o.closed || !o.YProy) return;
+    const e = o.YProy.conectar(window);
+    if (o.YProy !== dueno) { dueno = o.YProy; espacio = /espacio\.html$/.test(o.location.pathname); window.ypRecibir(e); }
+  } catch (x) { }
+}
+buscar(); setInterval(buscar, 1000);
+
+/* ---------- Pantalla completa y teclas ---------- */
+window.ypCompleta = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else document.documentElement.requestFullscreen().catch(() => { }); };
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.yp === 'completa' && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); });
+document.addEventListener('dblclick', window.ypCompleta);
+document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F' || e.key === 'F11') { if (!e.repeat) window.ypCompleta(); e.preventDefault(); } });
+let rt = 0;
+document.addEventListener('mousemove', () => { document.body.classList.remove('sinraton'); clearTimeout(rt); rt = setTimeout(() => document.body.classList.add('sinraton'), 2500); });
+</script>
+</body>
+</html>
