@@ -159,6 +159,10 @@ $('#bPy').onclick = () => chico(false);
 { let v = ''; try { v = localStorage.getItem('yp_panel'); } catch (e) { } chico(v === '1'); }
 $('#aMenu').onclick = e => { if ([...marcos.keys()].some(enVivo) && !confirm('Hay una transmisión o algo en pantalla. Si vuelves al portal, se corta. ¿Volver?')) e.preventDefault(); else saliendo = true; };
 window.addEventListener('beforeunload', e => { if (!saliendo && [...marcos.keys()].some(enVivo)) { e.preventDefault(); e.returnValue = ''; } });
+// Después de usar el panel con el ratón, el teclado vuelve a la herramienta: así siguen sirviendo 1, 2, 3 y las flechas
+const devolver = () => setTimeout(() => { try { marcos.get(actual).contentWindow.focus(); } catch (e) { } }, 60);
+$('#lado').addEventListener('click', e => { if (e.detail && !e.target.closest('select,label,a')) devolver(); });
+$('#lado').addEventListener('change', devolver);
 // Cambiar el tema en una herramienta lo cambia en todas
 window.addEventListener('storage', e => {
   if (e.key !== 'yp_tema') return;

@@ -89,6 +89,15 @@ window.ypCompleta = () => { if (document.fullscreenElement) document.exitFullscr
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.yp === 'completa' && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); });
 document.addEventListener('dblclick', window.ypCompleta);
 document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F' || e.key === 'F11') { if (!e.repeat) window.ypCompleta(); e.preventDefault(); } });
+// Con esta ventana al frente, las flechas y el control remoto también pasan las letras
+const canalL = 'BroadcastChannel' in window ? new BroadcastChannel('yl_proyector') : null;
+document.addEventListener('keydown', e => {
+  if (!canalL || e.ctrlKey || e.altKey || e.metaKey || !S.letras.classList.contains('on')) return;
+  if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Enter', 'Backspace', 'Home', 'End', 'b', 'B', '.'].includes(e.key)) { canalL.postMessage({ t: 'tecla', k: e.key }); e.preventDefault(); }
+});
+// Que la pantalla no se duerma mientras se proyecta
+const despierta = () => { try { if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } };
+despierta(); document.addEventListener('visibilitychange', despierta);
 let rt = 0;
 document.addEventListener('mousemove', () => { document.body.classList.remove('sinraton'); clearTimeout(rt); rt = setTimeout(() => document.body.classList.add('sinraton'), 2500); });
 </script>
