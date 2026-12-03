@@ -17,8 +17,15 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif}
 body{display:flex}
-/* El panel se queda azul marino en los dos temas, como la barra del portal */
-#lado{--panel2:#1B3050;--borde:#2F4868;color-scheme:dark;width:252px;flex:none;height:100%;background:#0C1A2E;color:#F4F7FA;border-right:1px solid #243B58;display:flex;flex-direction:column;gap:12px;padding:12px;overflow-y:auto;overflow-x:hidden}
+/* Panel con el mismo fondo del portal, como el menú de administrador: sin color propio, solo una línea y las luces de la marca.
+   Todos sus colores salen de tema.css: cambia con claro y oscuro */
+#lado{position:relative;isolation:isolate;width:252px;flex:none;height:100%;color:var(--texto,var(--txt));border-right:1px solid var(--linea,var(--borde));display:flex;flex-direction:column;gap:12px;padding:12px;overflow-y:auto;overflow-x:hidden}
+#luz{position:fixed;left:0;top:0;bottom:0;width:252px;z-index:-1;overflow:hidden;pointer-events:none}
+.chico #luz{width:64px}
+#luz::before,#luz::after{content:"";position:absolute;width:380px;height:380px;border-radius:50%}
+#luz::before{left:-150px;top:-150px;background:radial-gradient(closest-side,color-mix(in srgb,var(--c,#2ED3B7) 30%,transparent),transparent);animation:deriva 14s ease-in-out infinite alternate}
+#luz::after{left:-120px;bottom:-190px;background:radial-gradient(closest-side,rgba(242,169,59,.2),transparent);animation:deriva 18s ease-in-out infinite alternate-reverse}
+@keyframes deriva{from{transform:translate(0,0)}to{transform:translate(90px,70px)}}
 #lado .cab{display:flex;align-items:center;gap:10px;min-height:36px;flex:none}
 /* Logo compacto oficial (logos\yupasoft-compacto-fondo-oscuro.svg); encogido, solo el ícono */
 #lado svg.lg{height:40px;width:auto;display:block;margin-right:auto}
@@ -26,23 +33,41 @@ body{display:flex}
 .chico #lado svg.lg{display:none}.chico #lado svg.iso{display:block}
 #lado svg.iso{width:28px;height:28px;flex:none}
 .ib{background:transparent;border:0;color:inherit;cursor:pointer;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;font:600 15px Inter,sans-serif}
-.ib:hover{background:rgba(255,255,255,.1)}
+.ib:hover{background:var(--hover)}
 .ib svg{width:19px;height:19px}
-.rot{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#A9B9CE}
+.rot{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)}
 #apps{display:flex;flex-direction:column;gap:5px;flex:none}
-.app{display:flex;align-items:center;border-radius:11px;border:1px solid transparent}
+.app{position:relative;display:flex;align-items:center;border-radius:11px;border:1px solid transparent;transition:translate .16s cubic-bezier(.2,.8,.2,1),background .15s,border-color .15s}
+.app::before{content:"";position:absolute;left:-8px;top:22%;bottom:22%;width:4px;border-radius:4px;background:var(--c);scale:1 0;transition:scale .25s cubic-bezier(.3,1.4,.5,1)}
+.app.act::before{scale:1 1}
+.chico .app::before{left:-7px}
 .app>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:transparent;border:0;color:inherit;font:600 14px Inter,sans-serif;padding:8px;cursor:pointer;text-align:left;border-radius:11px}
-.app:hover{background:rgba(255,255,255,.07)}
-.app.act{background:#1B3050;border-color:var(--c)}
-.app .ic{width:32px;height:32px;border-radius:9px;background:var(--c);color:#0C1A2E;display:grid;place-items:center;flex:none;position:relative}
+.app:hover{background:var(--hover);translate:3px 0}
+.chico .app:hover{translate:0}
+.app:hover .ic{scale:1.1;rotate:-5deg}
+.app>button:active .ic{scale:.92}
+.app.act{background:color-mix(in srgb,var(--c) 15%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.app.act .ic{box-shadow:0 6px 16px -6px var(--c)}
+.app .ic{width:32px;height:32px;border-radius:9px;background:var(--c);color:#0C1A2E;display:grid;place-items:center;flex:none;position:relative;transition:scale .2s cubic-bezier(.3,1.5,.5,1),rotate .2s}
 .app .ic svg{width:19px;height:19px}
-.app.ab .ic::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:#2ED3B7;border:2px solid #0C1A2E}
+.app.ab .ic::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:#2ED3B7;border:2px solid var(--bg);animation:late 2.4s ease-in-out infinite}
+@keyframes late{50%{scale:1.25}}
+/* Solo al abrir el espacio: entran en cascada y las fichas del logo se encienden */
+#apps.entra .app{animation:entra .42s cubic-bezier(.2,.9,.3,1.1) backwards;animation-delay:calc(var(--n)*70ms)}
+@keyframes entra{from{opacity:0;transform:translateX(-18px)}}
+#lado svg.lg>rect[fill^="#"],#iso rect[fill^="#"]{transform-box:fill-box;transform-origin:center;animation:ficha 5.6s ease-in-out infinite both;animation-delay:calc(var(--n)*.16s)}
+@keyframes ficha{0%,82%,100%{opacity:1;scale:1}91%{opacity:.4;scale:.84}}
+html[data-tema="claro"] #lado svg:is(.lg,.iso) [stroke="#FFFFFF"],html[data-tema="claro"] #iso [stroke="#fff"]{stroke:#0C1A2E}
+html[data-tema="claro"] #lado svg.lg g[stroke="#2ED3B7"]{stroke:#0F9D86}
+/* Con algo en vivo el panel se queda quieto: todo el equipo para el video */
+.calmo #lado *,.calmo #lado *::before,.calmo #lado *::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){#lado,#lado *,#lado *::before,#lado *::after,#luz::before,#luz::after{animation:none!important;transition:none!important}}
 .app .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button:focus-visible{outline:2px solid #F2A93B;outline-offset:2px}
-#pyCaja{flex:none;border-top:1px solid #243B58;padding-top:12px}
+#pyCaja{flex:none;border-top:1px solid var(--linea,var(--borde));padding-top:12px}
 .fin{margin-top:auto;display:flex;flex-direction:column;gap:6px;flex:none}
 .fin a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-size:14px;font-weight:600;padding:8px;border-radius:11px}
-.fin a:hover{background:rgba(255,255,255,.07)}
+.fin a{transition:translate .16s,background .15s}.fin a:hover{background:var(--hover);translate:-3px 0}
 .fin a svg{width:19px;height:19px;margin:0 6px;flex:none}
 #zona{position:relative;flex:1;min-width:0;height:100%}
 /* Las que no se ven siguen trabajando: se esconden, no se quitan */
@@ -61,7 +86,7 @@ button:focus-visible{outline:2px solid #F2A93B;outline-offset:2px}
 <link rel="stylesheet" href="tema.css">
 </head>
 <body>
-<nav id="lado" aria-label="Mis herramientas">
+<nav id="lado" aria-label="Mis herramientas"><div id="luz" aria-hidden="true"></div>
   <div class="cab"><svg class="iso" id="iso" viewBox="0 0 101 101" aria-hidden="true"></svg><svg class="lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 266 101" role="img" aria-label="Yupasoft"><defs><clipPath id="lgCap"><rect x="-14" y="0" width="82" height="96"/></clipPath></defs><rect x="1.6" y="1.6" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.3"/><rect x="1.6" y="28.6" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.3"/><rect x="1.6" y="55.6" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.3"/><rect x="0" y="81" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="28.6" y="1.6" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.3"/><rect x="28.6" y="28.6" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.3"/><rect x="27" y="54" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="27" y="81" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="55.6" y="1.6" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#FFFFFF" stroke-width="3.2" opacity="0.3"/><rect x="54" y="27" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="54" y="54" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="54" y="81" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="81" y="0" width="20" height="20" rx="5.5" fill="#F2A93B"/><rect x="81" y="27" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="81" y="54" width="20" height="20" rx="5.5" fill="#2ED3B7"/><rect x="81" y="81" width="20" height="20" rx="5.5" fill="#2ED3B7"/>
 <g transform="translate(130,0) scale(0.458333)" clip-path="url(#lgCap)" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-miterlimit="8"><path d="M0,0 L26,44 L52,0"/><path d="M26,44 L26,96"/></g>
 <g transform="translate(165.75,0) scale(0.458333)" clip-path="url(#lgCap)" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-miterlimit="8"><path d="M0,0 L0,57 A26,30 0 0 0 52,57 L52,0"/></g>
@@ -72,7 +97,7 @@ button:focus-visible{outline:2px solid #F2A93B;outline-offset:2px}
 <g transform="translate(209.15,57) scale(0.458333)" clip-path="url(#lgCap)" fill="none" stroke="#2ED3B7" stroke-width="18" stroke-miterlimit="8"><path d="M0,96 L0,9 L46,9"/><path d="M0,48 L36,48"/></g>
 <g transform="translate(240.09,57) scale(0.458333)" clip-path="url(#lgCap)" fill="none" stroke="#2ED3B7" stroke-width="18" stroke-miterlimit="8"><path d="M0,9 L52,9"/><path d="M26,9 L26,96"/></g></svg><button class="ib" id="bChico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
   <div class="rot">Mis herramientas</div>
-  <div id="apps"></div>
+  <div id="apps" class="entra"></div>
   <button class="ib" id="bPy" hidden title="Proyector Yupasoft" aria-label="Proyector Yupasoft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg></button>
   <div id="pyCaja" hidden><div class="rot" style="margin-bottom:9px">Proyector Yupasoft</div><div id="pyPanel"></div></div>
   <div class="fin"><a href="./?menu=1" id="aMenu" title="Volver al portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Volver al portal</span></a></div>
@@ -92,6 +117,9 @@ window.ypAviso = t => { const a = $('#av'); a.textContent = t; a.hidden = false;
 $('#av').onclick = () => { $('#av').hidden = true; };
 
 { let h = ''; for (let c = 0; c < 4; c++) for (let f = 0; f < 4; f++) h += f >= 3 - c ? `<rect x="${c*27}" y="${f*27}" width="20" height="20" rx="5.5" fill="${c === 3 && f === 0 ? '#F2A93B' : '#2ED3B7'}"/>` : `<rect x="${c*27+1.6}" y="${f*27+1.6}" width="16.8" height="16.8" rx="4.5" fill="none" stroke="#fff" stroke-width="3.2" opacity=".3"/>`; $('#iso').innerHTML = h; }
+document.querySelectorAll('#lado svg.lg, #iso').forEach(v => v.querySelectorAll('rect[fill^="#"]').forEach((x, i) => x.style.setProperty('--n', i)));
+setTimeout(() => $('#apps').classList.remove('entra'), 4000);
+setInterval(() => document.body.classList.toggle('calmo', document.hidden || [...marcos.keys()].some(enVivo)), 1500);
 
 function urlDe(h) { const u = new URL(h.url, location.href); if (COMO) u.searchParams.set('como', COMO); return u.href; }
 function abrir(id) {
@@ -143,9 +171,10 @@ function cerrar(id) {
 }
 function pintar() {
   const c = $('#apps'); c.textContent = '';
-  hs.forEach(h => {
+  const ac = hs.find(h => h.id === actual); $('#luz').style.setProperty('--c', ac && /^#[0-9a-f]{3,8}$/i.test(ac.color) ? ac.color : '#2ED3B7');
+  hs.forEach((h, orden) => {
     const d = document.createElement('div'), ab = marcos.has(h.id); d.className = 'app' + (h.id === actual ? ' act' : '') + (ab ? ' ab' : ''); d.style.setProperty('--c', /^#[0-9a-f]{3,8}$/i.test(h.color) ? h.color : '#2ED3B7');
-    const b = document.createElement('button'); b.type = 'button'; b.title = h.nombre + (ab ? ' (abierta)' : ''); b.dataset.app = h.id; if (h.id === actual) b.setAttribute('aria-current', 'page');
+    d.style.setProperty('--n', orden); const b = document.createElement('button'); b.type = 'button'; b.title = h.nombre + (ab ? ' (abierta)' : ''); b.dataset.app = h.id; if (h.id === actual) b.setAttribute('aria-current', 'page');
     const i = document.createElement('span'); i.className = 'ic'; i.innerHTML = YupaApps.icono(h.icono); const n = document.createElement('span'); n.className = 'nm'; n.textContent = h.nombre;
     b.append(i, n); b.onclick = () => abrir(h.id); d.appendChild(b);
     if (ab) { const x = document.createElement('button'); x.className = 'ib x'; x.textContent = '✕'; x.title = 'Cerrar ' + h.nombre; x.setAttribute('aria-label', x.title); x.onclick = () => cerrar(h.id); d.appendChild(x); }
@@ -201,5 +230,6 @@ async function token() {
   if (hs.some(h => h.id === id)) abrir(id); else $('#msg').textContent = 'Elige una herramienta en el panel de la izquierda.';
 })();
 </script>
+<script src="pixel.js" defer></script>
 </body>
 </html>
