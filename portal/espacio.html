@@ -111,9 +111,20 @@ function abrir(id) {
 // Dentro del espacio sobran los botones «Mis herramientas» / «Portal» de cada herramienta: el panel ya los reemplaza
 function preparar(f) {
   try {
+    if (alPortal(f)) return;
     const d = f.contentDocument; if (!d || !d.head) return;
     const s = d.createElement('style'); s.textContent = 'a[href*="portal/?menu"]{display:none!important}'; d.head.appendChild(s);
   } catch (e) { }
+}
+// Una herramienta se fue al portal: se sale de todo el espacio, para que el panel no quede alrededor del ingreso.
+// Única excepción: la sesión venció y otra herramienta está en vivo; ahí se vuelve a entrar en su propio marco y no se corta nada.
+function alPortal(f) {
+  const u = new URL(f.contentWindow.location.href), base = location.pathname.replace(/[^/]*$/, '');
+  if (u.origin !== location.origin || (u.pathname !== base && u.pathname !== base + 'index.html')) return false;
+  if (u.searchParams.has('volver') && [...marcos.keys()].some(k => marcos.get(k) !== f && enVivo(k))) return false;
+  saliendo = true; document.body.hidden = true;
+  if (!leer()) { try { YProy.cerrar(); } catch (e) { } }
+  location.replace(u.href); return true;
 }
 function enVivo(id) { try { const w = marcos.get(id).contentWindow; return !!(w.ypOcupado && w.ypOcupado()); } catch (e) { return false; } }
 function cerrar(id) {
