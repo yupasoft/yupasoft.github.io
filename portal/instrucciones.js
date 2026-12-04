@@ -5,7 +5,7 @@
   'use strict';
   const BASE = new URL('instrucciones/', document.currentScript.src).href;
   const CSS = `
-#yupaGuia{width:min(1180px,94vw);max-height:94vh;border:1px solid #36445A;border-radius:18px;padding:0;background:#10151E;color:#F3F5F7;font-family:Inter,system-ui,sans-serif;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#yupaGuia{position:fixed;inset:0;margin:auto;width:min(1180px,94vw);height:fit-content;max-height:94vh;border:1px solid #36445A;border-radius:18px;padding:0;background:#10151E;color:#F3F5F7;font-family:Inter,system-ui,sans-serif;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 #yupaGuia::backdrop{background:rgba(5,10,20,.72)}
 #yupaGuia .yg-cab{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #243042}
 #yupaGuia h2{margin:0;font:700 18px Sora,Inter,sans-serif;flex:1;min-width:0;color:#F3F5F7}
