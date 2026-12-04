@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#000000">
 <style>
 /* Ventana única de proyección (Yupavideo + Yupaletras). No pide cuenta ni guarda nada: muestra lo que le entrega la página que la abrió.
-   Sin textos ni botones a propósito. Pantalla completa: doble clic, F o F11. */
+   Sin textos ni botones a propósito (solo la pista «F11», que se va sola). Pantalla completa: F11, F o doble clic. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .src{position:absolute;overflow:hidden;background:#000;opacity:0;visibility:hidden;left:0;top:0;width:100%;height:100%}
@@ -24,6 +24,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .src .sin svg{width:min(100%,100vh);height:100%;opacity:.06}
 .src.con .sin{display:none}
 #negro{position:fixed;inset:0;background:#000;z-index:9}
+#pista{position:fixed;left:50%;bottom:5%;translate:-50% 0;z-index:20;padding:9px 18px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 16px system-ui,Segoe UI,Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .5s}
+#pista.on{opacity:1}
+#pista kbd{font:inherit;border:1px solid #fff9;border-radius:6px;padding:1px 8px;margin-right:6px}
 [hidden]{display:none!important}
 .sinraton,.sinraton *{cursor:none!important}
 </style>
@@ -32,6 +35,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <div id="esc"></div>
 <audio id="son" autoplay muted></audio>
 <div id="negro" hidden></div>
+<div id="pista" aria-hidden="true"><kbd>F11</kbd>pantalla completa</div>
 <script>
 'use strict';
 const CRUZ = '<div class="sin"><svg viewBox="0 0 1300 1300" aria-hidden="true"><path fill="#fff" d="M610 340h80v180h145v80H690v360h-80V600H465v-80h145z"/></svg></div>';
@@ -39,7 +43,7 @@ const G = { '1': [[0,0,100,100]], '2': [[0,0,50,100],[50,0,50,100]], '2g': [[0,0
   '3': [[0,0,66.6667,100],[66.6667,0,33.3333,50],[66.6667,50,33.3333,50]], '3c': [[0,0,33.3333,100],[33.3333,0,33.3334,100],[66.6667,0,33.3333,100]] };
 const $ = id => document.getElementById(id);
 const S = {};
-['prog', 'cam1', 'cam2', 'cam3'].forEach(k => { const d = document.createElement('div'); d.className = 'src'; d.id = 's-' + k; d.innerHTML = '<video autoplay playsinline muted tabindex="-1"></video>' + CRUZ; $('esc').appendChild(d); S[k] = d; });
+['prog', 'cam1', 'cam2', 'cam3'].forEach(k => { const d = document.createElement('div'); d.className = 'src'; d.id = 's-' + k; d.innerHTML = '<video autoplay playsinline muted disablepictureinpicture tabindex="-1"></video>' + CRUZ; $('esc').appendChild(d); S[k] = d; });
 { const d = document.createElement('div'); d.className = 'src con'; d.id = 's-letras'; $('esc').appendChild(d); S.letras = d; }
 function letras() {
   let f = S.letras.firstChild;
@@ -85,10 +89,19 @@ function buscar() {
 buscar(); setInterval(buscar, 1000);
 
 /* ---------- Pantalla completa y teclas ---------- */
-window.ypCompleta = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else document.documentElement.requestFullscreen().catch(() => { }); };
+/* ---------- Lo único que se escribe aquí: «F11». Aparece al abrir y al mover el mouse, se va sola y nunca sale en pantalla completa ---------- */
+const enCompleta = () => !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches;
+let pt = 0;
+function pista() { clearTimeout(pt); const p = document.getElementById('pista'); if (enCompleta()) { p.classList.remove('on'); return; } p.classList.add('on'); pt = setTimeout(() => p.classList.remove('on'), 3000); }
+window.ypPista = pista;
+// «Una sola computadora» encendida: la pantalla completa pedida por la página quedaría dentro de la ventana; ahí F11 lo hace el navegador
+const enVivo = () => { try { return !!(window.opener && !window.opener.closed && window.opener.YProy && window.opener.YProy.viva()); } catch (e) { return false; } };
+window.ypViva = enVivo;
+try { navigator.mediaDevices.setCaptureHandleConfig({ handle: 'yp-proyector', exposeOrigin: true, permittedOrigins: [location.origin] }); } catch (e) { }
+window.ypCompleta = () => { if (enVivo()) return pista(); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else document.documentElement.requestFullscreen().catch(() => { }); };
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.yp === 'completa' && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); });
 document.addEventListener('dblclick', window.ypCompleta);
-document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F' || e.key === 'F11') { if (!e.repeat) window.ypCompleta(); e.preventDefault(); } });
+document.addEventListener('keydown', e => { if (e.key === 'F11' && enVivo()) return; if (e.key === 'f' || e.key === 'F' || e.key === 'F11') { if (!e.repeat) window.ypCompleta(); e.preventDefault(); } });
 // Con esta ventana al frente, las flechas y el control remoto también pasan las letras
 const canalL = 'BroadcastChannel' in window ? new BroadcastChannel('yl_proyector') : null;
 document.addEventListener('keydown', e => {
@@ -99,7 +112,10 @@ document.addEventListener('keydown', e => {
 const despierta = () => { try { if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } };
 despierta(); document.addEventListener('visibilitychange', despierta);
 let rt = 0;
-document.addEventListener('mousemove', () => { document.body.classList.remove('sinraton'); clearTimeout(rt); rt = setTimeout(() => document.body.classList.add('sinraton'), 2500); });
+document.addEventListener('mousemove', () => { pista(); document.body.classList.remove('sinraton'); clearTimeout(rt); rt = setTimeout(() => document.body.classList.add('sinraton'), 2500); });
+addEventListener('resize', () => { if (enCompleta()) pista(); });
+document.addEventListener('contextmenu', e => e.preventDefault());      // sin menú del navegador encima de lo proyectado
+pista();
 </script>
 </body>
 </html>

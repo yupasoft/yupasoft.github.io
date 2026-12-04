@@ -25,6 +25,7 @@
     const g = JSON.parse(localStorage.getItem(CLAVE) || 'null');
     if (g && DIS[g.dis] && Array.isArray(g.pan) && new Set(g.pan).size === 3 && g.pan.every(p => FUENTES.some(f => f[0] === p))) E = { dis: g.dis, pan: g.pan, llenar: !!g.llenar, negro: false, son: false };
   } catch (e) { }
+  let vivo = null, avisado = false;      // «Una sola computadora»: la captura que mantiene pintando la ventana aunque otra la tape
   let win = null, F = { prog: null, cams: [] }, paneles = [], vigia = 0;
   const abierta = () => { try { return !!(win && !win.closed); } catch (e) { return false; } };
   const visibles = () => E.pan.slice(0, DIS[E.dis]);
@@ -48,7 +49,37 @@
   }
   function vigilar() {
     clearInterval(vigia);
-    vigia = setInterval(() => { if (!abierta()) { win = null; clearInterval(vigia); E.negro = false; E.son = false; pintar(); } }, 1000);
+    vigia = setInterval(() => { if (abierta()) return minimizada(); else { win = null; soltar(); clearInterval(vigia); E.negro = false; E.son = false; pintar(); } }, 500);
+  }
+  /* ---------- Una sola computadora ----------
+     Medido en Chrome 158 (Windows): si otra ventana tapa el proyector, Chrome deja de pintarlo y quien captura esa ventana
+     (la aplicación de Zoom, OBS…) se queda sin imagen. Mientras alguien captura su PESTAÑA, Chrome la sigue pintando siempre.
+     Por eso la propia página la captura a 1 cuadro por segundo: no se guarda, no se graba y no sale de la computadora.
+     Minimizada del todo, Windows no entrega imagen de ninguna ventana: se vuelve a levantar sola con el siguiente clic. */
+  function soltar() { if (vivo) { const v = vivo; vivo = null; v.getTracks().forEach(t => t.stop()); pintar(); } }
+  async function unaSola() {
+    if (vivo) return soltar();
+    if (!abierta() && !abrir(null)) return;
+    const MD = navigator.mediaDevices;
+    if (!MD || !MD.getDisplayMedia) { aviso('Este navegador no lo permite. Usa Chrome o Edge en computadora.'); return; }
+    let s;
+    try {
+      const o = { video: { displaySurface: 'browser', width: 1280, height: 720, frameRate: 1 }, audio: false, monitorTypeSurfaces: 'exclude', selfBrowserSurface: 'exclude', surfaceSwitching: 'exclude', preferCurrentTab: false };
+      try { o.controller = new CaptureController(); o.controller.setFocusBehavior('no-focus-change'); } catch (e) { delete o.controller; }
+      aviso('En el cuadro que se abre elige la pestaña «Proyector Yupasoft» y presiona Compartir.');
+      s = await MD.getDisplayMedia(o);
+    } catch (e) { if (e && e.name !== 'NotAllowedError') aviso('No se pudo activar: ' + (e.message || e.name)); return; }
+    const t = s.getVideoTracks()[0], h = t.getCaptureHandle ? t.getCaptureHandle() : null;
+    if (t.getCaptureHandle && !(h && h.handle === 'yp-proyector')) { s.getTracks().forEach(x => x.stop()); aviso('Esa no era la ventana del proyector. Inténtalo otra vez y elige «Proyector Yupasoft».'); return; }
+    vivo = s; t.addEventListener('ended', () => { if (vivo === s) { vivo = null; pintar(); } });
+    aviso('Listo: ya puedes poner otras ventanas encima del proyector y se sigue transmitiendo. No lo minimices.'); pintar();
+  }
+  function minimizada() {
+    try {
+      if (win.screenX > -30000) return;
+      if (vivo && navigator.userActivation && navigator.userActivation.isActive) { win.focus(); aviso('El proyector estaba minimizado y se volvió a abrir. Para esconderlo, haz clic en otra ventana: no lo minimices.'); }
+      else if (!avisado) { avisado = true; aviso('Proyector minimizado: si lo compartes como ventana (Zoom), deja de verse. Ábrelo otra vez y activa «Una sola computadora».'); }
+    } catch (e) { }
   }
   function abrir(app, traer) {
     if (abierta()) { if (traer) win.focus(); return win; }
@@ -61,12 +92,13 @@
     aviso('Arrastra la ventana nueva a la pantalla del proyector y dale doble clic (o F11) para ponerla a pantalla completa. Con Esc sales.');
     return w;
   }
-  function cerrar() { try { if (abierta()) win.close(); } catch (e) { } win = null; E.negro = false; E.son = false; pintar(); }
+  function cerrar() { try { if (abierta()) win.close(); } catch (e) { } win = null; soltar(); E.negro = false; E.son = false; pintar(); }
   // La llama la propia ventana: al cargar, y si esta página se recargó mientras estaba abierta
-  function conectar(w) { if (win !== w) { win = w; vigilar(); pintar(); } return estado(); }
+  function conectar(w) { if (win !== w) { win = w; soltar(); vigilar(); pintar(); } return estado(); }
   function completa() {
     if (!abierta()) return;
     // Chrome/Edge: el clic de aquí se «presta» a la otra ventana para que pueda ponerse a pantalla completa
+    if (vivo) { aviso('Con «Una sola computadora» encendida, la pantalla completa se pone con F11 en la ventana del proyector.'); return; }
     try { win.postMessage({ yp: 'completa' }, { targetOrigin: location.origin, delegate: 'fullscreen' }); }
     catch (e) { aviso('Dale doble clic a la ventana del proyector para ponerla a pantalla completa.'); }
   }
@@ -113,7 +145,7 @@
     firma = ''; pintar();
   }
   function pintar() {
-    const ab = abierta(), f2 = JSON.stringify([E, ab, F.cams.map(c => c.num), paneles.length]);
+    const ab = abierta(), f2 = JSON.stringify([E, ab, !!vivo, F.cams.map(c => c.num), paneles.length]);
     if (f2 === firma) return; firma = f2;
     paneles.forEach(caja => {
       const foco = caja.contains(document.activeElement) ? document.activeElement.dataset.k : null;
@@ -139,11 +171,12 @@
       const s = bt('so', 'Con sonido', () => { E.son = !E.son; cambio(); }, E.son, 'Sonido de Yupavideo por el proyector. Cuidado: si los celulares están en la misma sala puede acoplar (pitido)'); s.disabled = !ab; g3.appendChild(s);
       const c = bt('co', 'Completa', completa, undefined, 'Pone el proyector a pantalla completa'); c.disabled = !ab; g3.appendChild(c);
       d.appendChild(g3);
+      d.appendChild(bt('us', vivo ? 'Una sola computadora: sí' : 'Una sola computadora', unaSola, !!vivo, 'Para transmitir esta ventana (Zoom, Meet…) desde esta misma computadora: se sigue viendo aunque le pongas otras ventanas encima'));
       if (ab) d.appendChild(bt('ce', 'Cerrar el proyector', cerrar));
       caja.appendChild(d);
       if (foco) { const x = d.querySelector('[data-k="' + foco + '"]'); if (x) x.focus(); }
     });
     document.dispatchEvent(new CustomEvent('yproy'));
   }
-  window.YProy = { abrir, cerrar, conectar, fuentes, panel, muestra, poner, completa, abierta, ventana: () => abierta() ? win : null, estado };
+  window.YProy = { abrir, cerrar, conectar, fuentes, panel, muestra, poner, completa, abierta, viva: () => !!vivo, ventana: () => abierta() ? win : null, estado };
 })();
