@@ -22,7 +22,7 @@
    },
    {
     "s": "#lgrid .pz, #lgrid",
-    "t": "Haz clic en una canción y sale en el proyector. En sus botones puedes editarla, compartirla, quitarla o sumarla a una lista.",
+    "t": "Haz clic en una canción y sale en el proyector. Lo que viene de Drive se abre en «Crear» para ponerle fondo y guardarlo en Yupasoft. En sus botones puedes editar, compartir, quitar o sumar a una lista.",
     "ir": "#tabs [data-tab=\"lib\"]"
    },
    {
@@ -94,7 +94,7 @@
    },
    {
     "s": "#pgrid .pz, #pgrid, #paviso, #pSel",
-    "t": "Aquí está el orden. Arrastra para cambiarlo. Las canciones se suman desde la Biblioteca con el botón ＋.",
+    "t": "Aquí está el orden. Arrastra para cambiarlo. Las canciones se suman con el botón ＋ de la Biblioteca o con «＋ Agregar a la lista» en «Crear».",
     "ir": "#tabs [data-tab=\"lista\"]"
    },
    {
