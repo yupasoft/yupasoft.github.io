@@ -1,0 +1,26 @@
+[
+ {"id": "portal-dos", "titulo": "Usar dos herramientas a la vez", "pantallas": ["espacio"], "donde": "espacio", "pasos": [
+  {"s": "#apps .app:not(.act) button[data-app], #apps", "t": "Aquí están tus herramientas. Haz clic en otra y se abre al lado, sin cerrar la que estás usando."},
+  {"s": "#apps .app.act button[data-app]", "t": "Esta es la que estás viendo ahora. La que no se ve sigue abierta y trabajando: puedes volver cuando quieras."},
+  {"s": "#apps .app.ab .x", "t": "Con la ✕ cierras una herramienta que ya no necesitas."},
+  {"s": "#bChico", "t": "Con este botón el panel se hace chico y te queda más espacio para trabajar."},
+  {"s": "#aMenu", "t": "Y aquí vuelves al portal."}
+ ]},
+ {"id": "proyector", "titulo": "Proyector: qué se ve en la pantalla grande", "pantallas": ["proyector"], "donde": "proyector", "pasos": [
+  {"s": "#pyPanel [data-k=\"abrir\"], #proyCaja [data-k=\"abrir\"], #bSalida", "t": "Primero abre el proyector. Sale una ventana: arrástrala a la pantalla grande y dale doble clic para que la llene.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"f-prog\"], #proyCaja [data-k=\"f-prog\"]", "t": "En «Qué se ve» eliges una sola cosa: el video en vivo con su logo y textos…", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"f-letras\"], #proyCaja [data-k=\"f-letras\"]", "t": "…las letras de Yupaletras…", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"f-cam1\"], #proyCaja [data-k=\"f-cam1\"]", "t": "…una cámara sola (se encienden cuando el celular está conectado)…", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"f-espera\"], #proyCaja [data-k=\"f-espera\"]", "t": "…o la pantalla de espera, con tu logo, para antes de empezar.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"r0\"], #proyCaja [data-k=\"r0\"]", "t": "En «Varias a la vez» la pantalla se reparte: por ejemplo, el video y las letras juntos.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"armar\"], #proyCaja [data-k=\"armar\"]", "t": "Y en «Armar a mi gusto» eliges la forma de la pantalla y qué va en cada parte.", "ir": "#bPy"}
+ ]},
+ {"id": "proyector-pantalla", "titulo": "Proyector: en espera, pantalla completa y más", "pantallas": ["proyector"], "donde": "proyector", "pasos": [
+  {"s": "#pyPanel [data-k=\"ne\"], #proyCaja [data-k=\"ne\"]", "t": "«En espera» tapa todo con tu pantalla de espera mientras oran o cambian de momento. Otro clic y vuelve lo de antes.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"co\"], #proyCaja [data-k=\"co\"]", "t": "Pone la ventana del proyector a pantalla completa. Si un aviso se la quita, vuelve sola con tu siguiente clic.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"ll\"], #proyCaja [data-k=\"ll\"]", "t": "«Sin bordes negros» agranda los videos para llenar su espacio; se recortan un poco los costados.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"so\"], #proyCaja [data-k=\"so\"]", "t": "«Con sonido» hace que el proyector suene con el audio del video en vivo.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"us\"], #proyCaja [data-k=\"us\"]", "t": "«Una sola computadora» solo hace falta si mandas el proyector por Zoom, Meet u OBS desde esta misma computadora.", "ir": "#bPy"},
+  {"s": "#pyPanel [data-k=\"t1\"], #proyCaja [data-k=\"t1\"]", "t": "Aquí abajo cambias el logo y los textos de la pantalla de espera. Se guardan en esta computadora.", "ir": "#bPy"}
+ ]}
+]

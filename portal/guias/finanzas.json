@@ -1,0 +1,52 @@
+[
+ {
+  "id": "finanzas-empezar",
+  "titulo": "Empezar: cuánto tienes hoy",
+  "pantallas": ["", "inicio0"],
+  "pasos": [
+   { "s": "#iMonto, #tengo", "t": "Aquí va cuánto tienes hoy para tus gastos: efectivo y cuentas del día a día. Tus ahorros van aparte.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "#fInicio .nota, #tengo .al", "t": "Lo que ya cobraste o pagaste hasta hoy no se anota aparte: ya está dentro de ese monto.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "#iEmpezar, #tengo [data-a=\"saldo\"], #tengo", "t": "Haz clic en Empezar (o en Actualizar, si ya empezaste). Desde ese monto sale toda la cuenta.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "[data-a=\"nueva\"][data-v=\"ingreso\"], #fInicio .rot", "t": "Después agrega lo que vas a cobrar y lo que vas a pagar, con sus fechas. Así ves cuánto te queda.", "ir": "#tabs [data-v=\"resumen\"]" }
+  ]
+ },
+ {
+  "id": "finanzas-resumen",
+  "titulo": "Entender tu resumen",
+  "pantallas": ["resumen", "flujo"],
+  "pasos": [
+   { "s": ".heroe[data-q=\"1\"], .grid3.c4 > .heroe:first-child", "t": "Esto es lo que te quedará al cierre de la primera quincena, el 15. Haz clic para ver sus movimientos.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": ".heroe[data-q=\"2\"], .grid3.c4 > .heroe:nth-child(2)", "t": "Y esto, lo que te quedará a fin de mes: lo que tienes, más lo que cobras, menos lo que pagas.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "#cardAcum", "t": "Esta tarjeta es lo que tienes hoy, sin contar ahorros. Con el botón de abajo pasas una parte a tus ahorros.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "#cardCtas", "t": "Tus ahorros van aparte, en su propia tarjeta. No se mezclan con el dinero del mes.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "#gProy", "t": "Esta línea muestra cómo irá quedando tu dinero los próximos 6 meses. Pasa el mouse por un punto para ver el monto.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": ".ev .chk:not([disabled]), #vista .vacio", "t": "Cuando cobres o pagues algo, márcalo con ✓ en su movimiento. Así la cuenta queda al día.", "ir": "#tabs [data-v=\"resumen\"]" }
+  ]
+ },
+ {
+  "id": "finanzas-agregar",
+  "titulo": "Agregar un ingreso o un pago",
+  "pantallas": ["ingresos", "gastos", "movimientos", "pendientes"],
+  "pasos": [
+   { "s": "[data-a=\"nueva\"][data-v=\"ingreso\"]", "t": "Con «+ Ingreso» anotas algo que vas a cobrar: tu sueldo, honorarios o una venta.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "[data-a=\"nueva\"][data-v=\"gasto\"]", "t": "Con este otro anotas lo que vas a pagar: alquiler, luz, cuotas o una compra.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "[data-a=\"nueva\"][data-v=\"gasto\"]", "t": "Escribe qué es, el monto y la fecha. Si se repite cada mes o quincena, elígelo y no lo vuelves a escribir.", "ir": "#tabs [data-v=\"resumen\"]" },
+   { "s": "#tabs [data-v=\"gastos\"], #tabs [data-v=\"movimientos\"]", "t": "Aquí ves juntos todo lo que agregaste. Haz clic para entrar." },
+   { "s": "#lPartidas", "t": "Esta es la lista, con la fecha del próximo. Haz clic en uno para cambiar el monto, pausarlo o quitarlo.", "ir": "#tabs [data-v=\"gastos\"], #tabs [data-v=\"movimientos\"]" },
+   { "s": "#tabs [data-v=\"resumen\"]", "t": "Cuando ya cobres o pagues, ve al Resumen y márcalo con ✓. Así la cuenta queda al día." }
+  ]
+ },
+ {
+  "id": "finanzas-ahorros",
+  "titulo": "Ahorros y quincenas",
+  "pantallas": ["ahorros", "quincenas", "resultado"],
+  "pasos": [
+   { "s": "#tabs [data-v=\"ahorros\"]", "t": "Aquí guardas aparte lo que ahorras, para que no se mezcle con tu dinero del mes." },
+   { "s": "[data-a=\"cuenta\"]:not([data-c]), #cardTotal", "t": "Con este botón agregas cada lugar donde ahorras: banco, cooperativa o efectivo guardado.", "ir": "#tabs [data-v=\"ahorros\"]" },
+   { "s": "[data-a=\"regSaldo\"], .cuentas .vacio", "t": "De vez en cuando, con «Registrar saldo» anotas cuánto hay en la cuenta. Así ves si tu ahorro sube o baja.", "ir": "#tabs [data-v=\"ahorros\"]" },
+   { "s": "#cardTotal", "t": "Aquí ves el total de todos tus ahorros y cuánto cambió desde la vez anterior.", "ir": "#tabs [data-v=\"ahorros\"]" },
+   { "s": "#bQuin", "t": "En Quincenas ves cuánto te quedará al cierre de cada quincena, mes por mes.", "ir": "#tabs [data-v=\"quincenas\"]" },
+   { "s": "#tPer", "t": "Y en esta tabla, quincena por quincena: con cuánto vienes, lo que entra, lo que sale y lo que queda.", "ir": "#tabs [data-v=\"quincenas\"]" }
+  ]
+ }
+]

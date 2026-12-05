@@ -1,0 +1,193 @@
+[
+ {
+  "id": "yupaletras-biblioteca",
+  "titulo": "Buscar y proyectar una canción",
+  "pantallas": [
+   "lib"
+  ],
+  "pasos": [
+   {
+    "s": "#bPant",
+    "t": "Primero abre la pantalla de proyección: arrástrala al proyector y dale doble clic para que lo llene."
+   },
+   {
+    "s": "#q",
+    "t": "Escribe aquí el nombre o un pedazo de la letra para encontrar la canción.",
+    "ir": "#tabs [data-tab=\"lib\"]"
+   },
+   {
+    "s": "#cat",
+    "t": "Aquí eliges una carpeta: canciones, PowerPoint, fotos, videos…",
+    "ir": "#tabs [data-tab=\"lib\"]"
+   },
+   {
+    "s": "#lgrid .pz, #lgrid",
+    "t": "Haz clic en una canción y sale en el proyector. En sus botones puedes editarla, compartirla, quitarla o sumarla a una lista.",
+    "ir": "#tabs [data-tab=\"lib\"]"
+   },
+   {
+    "s": "#bVideo",
+    "t": "También puedes mostrar un video o una foto de esta computadora.",
+    "ir": "#tabs [data-tab=\"lib\"]"
+   },
+   {
+    "s": "#bPpt, #bCarp",
+    "t": "Y subir un PowerPoint o abrir la carpeta de Drive de tu iglesia.",
+    "ir": "#tabs [data-tab=\"lib\"]"
+   }
+  ]
+ },
+ {
+  "id": "yupaletras-control",
+  "titulo": "Pasar las diapositivas y «En espera»",
+  "pantallas": [
+   "lib",
+   "lista",
+   "biblia"
+  ],
+  "pasos": [
+   {
+    "s": "#ctrl",
+    "t": "Cuando algo está en el proyector, aquí abajo lo controlas. (Si no lo ves, primero proyecta una canción.)"
+   },
+   {
+    "s": "#cSig",
+    "t": "Pasa a la siguiente diapositiva. También con la flecha derecha o la barra espaciadora."
+   },
+   {
+    "s": "#cTira",
+    "t": "Aquí ves todas las diapositivas con su letra: haz clic en cualquiera para saltar a ella."
+   },
+   {
+    "s": "#cTz",
+    "t": "Con − y + agrandas o achicas estos cuadros para leer mejor."
+   },
+   {
+    "s": "#cEspera",
+    "t": "«En espera» quita la letra mientras oran o no se canta: queda solo el fondo. Clic en una diapositiva y vuelve."
+   },
+   {
+    "s": "#cEdit",
+    "t": "¿Un error en la letra? Corrígelo aquí sin dejar de proyectar."
+   },
+   {
+    "s": "#cQuitar",
+    "t": "Y «Quitar» deja el proyector sin nada."
+   }
+  ]
+ },
+ {
+  "id": "yupaletras-lista",
+  "titulo": "Armar y presentar una lista",
+  "pantallas": [
+   "lista"
+  ],
+  "pasos": [
+   {
+    "s": "#tabs [data-tab=\"lista\"]",
+    "t": "En «Lista de reproducción» preparas el orden del culto antes de empezar."
+   },
+   {
+    "s": "#pSel",
+    "t": "Elige una lista o crea una nueva con «＋ Nueva lista».",
+    "ir": "#tabs [data-tab=\"lista\"]"
+   },
+   {
+    "s": "#pgrid .pz, #pgrid, #paviso, #pSel",
+    "t": "Aquí está el orden. Arrastra para cambiarlo. Las canciones se suman desde la Biblioteca con el botón ＋.",
+    "ir": "#tabs [data-tab=\"lista\"]"
+   },
+   {
+    "s": "#pVideo",
+    "t": "También puedes sumar videos, fotos y PowerPoint de esta computadora.",
+    "ir": "#tabs [data-tab=\"lista\"]"
+   },
+   {
+    "s": "#pComp, #pPlay",
+    "t": "«Compartir letras» crea un enlace para que todos lean las letras en su celular.",
+    "ir": "#tabs [data-tab=\"lista\"]"
+   },
+   {
+    "s": "#pPlay",
+    "t": "Y con «Presentar la lista» se proyecta todo en orden: al terminar una canción sigue la siguiente.",
+    "ir": "#tabs [data-tab=\"lista\"]"
+   }
+  ]
+ },
+ {
+  "id": "yupaletras-crear",
+  "titulo": "Crear diapositivas con fondo en movimiento",
+  "pantallas": [
+   "crear"
+  ],
+  "pasos": [
+   {
+    "s": "#tabs [data-tab=\"crear\"]",
+    "t": "En «Crear» haces tus propias diapositivas."
+   },
+   {
+    "s": "#fTit",
+    "t": "Escribe el nombre de la canción.",
+    "ir": "#tabs [data-tab=\"crear\"]"
+   },
+   {
+    "s": "#fLet",
+    "t": "Pega la letra. Cada línea en blanco empieza una diapositiva nueva.",
+    "ir": "#tabs [data-tab=\"crear\"]"
+   },
+   {
+    "s": "#escenas",
+    "t": "Elige un fondo con movimiento, o uno quieto, una foto o un video.",
+    "ir": "#tabs [data-tab=\"crear\"]"
+   },
+   {
+    "s": "#grid, #empty, #dz",
+    "t": "Aquí ves cómo quedan las diapositivas.",
+    "ir": "#tabs [data-tab=\"crear\"]"
+   },
+   {
+    "s": "#bGuardar",
+    "t": "Al terminar, guárdala en la biblioteca.",
+    "ir": "#tabs [data-tab=\"crear\"]"
+   },
+   {
+    "s": "#bShow",
+    "t": "O proyéctala de inmediato.",
+    "ir": "#tabs [data-tab=\"crear\"]"
+   }
+  ]
+ },
+ {
+  "id": "yupaletras-biblia",
+  "titulo": "Proyectar la Biblia",
+  "pantallas": [
+   "biblia"
+  ],
+  "pasos": [
+   {
+    "s": "#tabs [data-tab=\"biblia\"]",
+    "t": "En «Biblia» proyectas versículos."
+   },
+   {
+    "s": "#bq",
+    "t": "Escribe la cita, por ejemplo Juan 3:16, o unas palabras para buscar.",
+    "ir": "#tabs [data-tab=\"biblia\"]"
+   },
+   {
+    "s": "#bLib",
+    "t": "O elige el libro y el capítulo.",
+    "ir": "#tabs [data-tab=\"biblia\"]"
+   },
+   {
+    "s": "#bVers",
+    "t": "Haz clic en un versículo y sale en el proyector.",
+    "ir": "#tabs [data-tab=\"biblia\"]"
+   },
+   {
+    "s": "#bFondos",
+    "t": "Aquí eliges el fondo y el tamaño de la letra.",
+    "ir": "#tabs [data-tab=\"biblia\"]"
+   }
+  ]
+ }
+]

@@ -1,0 +1,96 @@
+[
+ {
+  "id": "yupavideo-camaras",
+  "titulo": "Conectar celulares y transmitir",
+  "pantallas": [
+   "inicio",
+   "monitor"
+  ],
+  "pasos": [
+   {
+    "s": "#bAbrirPantalla, #esperaPC #cod, #tira",
+    "t": "En la laptop, abre la pantalla de transmisión. Ahí aparece un código y un QR."
+   },
+   {
+    "s": "#esperaPC #cod, #tira, #bAbrirPantalla",
+    "t": "En cada celular abre Yupavideo y escanea el QR o escribe el código. Cada celular es una cámara."
+   },
+   {
+    "s": "#tira",
+    "t": "Aquí aparecen las cámaras conectadas. Con un clic, esa cámara sale en vivo."
+   },
+   {
+    "s": "#bAudioGen",
+    "t": "Con una cámara conectada aparece la barra de abajo. Ahí cortas o devuelves el audio de toda la transmisión."
+   },
+   {
+    "s": "#bRecPC",
+    "t": "Para guardar el evento presiona «Grabar» en esa barra. Mientras no grabes, es solo en vivo."
+   },
+   {
+    "s": "#bPausaTx",
+    "t": "Y si necesitas un descanso, pausa la transmisión: el público ve tu placa de pausa."
+   }
+  ]
+ },
+ {
+  "id": "yupavideo-fondo",
+  "titulo": "Fondos con movimiento detrás de una persona",
+  "pantallas": [
+   "fondo"
+  ],
+  "pasos": [
+   {
+    "s": "#bFondo",
+    "t": "«Fondo» deja a las personas y cambia lo que hay detrás."
+   },
+   {
+    "s": "#listaEscenas",
+    "t": "Elige un fondo con movimiento…",
+    "ir": "#bFondo"
+   },
+   {
+    "s": "#listaFondos",
+    "t": "…o uno quieto. También puedes subir tu propia foto o video.",
+    "ir": "#bFondo"
+   },
+   {
+    "s": "#fdEstado, #panelFondo",
+    "t": "Funciona mejor con pocas personas cerca de la cámara y buena luz. Pruébalo antes del evento.",
+    "ir": "#bFondo"
+   }
+  ]
+ },
+ {
+  "id": "yupavideo-textos",
+  "titulo": "Poner textos y logo en el video",
+  "pantallas": [
+   "textos"
+  ],
+  "pasos": [
+   {
+    "s": "#bTextos",
+    "t": "«Textos» pone un nombre abajo a la izquierda del video, por ejemplo quién predica."
+   },
+   {
+    "s": "#txL1",
+    "t": "Escribe la línea principal…",
+    "ir": "#bTextos"
+   },
+   {
+    "s": "#txL2",
+    "t": "…y si quieres, una segunda línea.",
+    "ir": "#bTextos"
+   },
+   {
+    "s": "#panelTextos .fila button",
+    "t": "«Agregar y mostrar» lo pone en el video. Quedan guardados para el próximo evento.",
+    "ir": "#bTextos"
+   },
+   {
+    "s": "#bLogo",
+    "t": "Y con «Logo» pones el logo de tu iglesia en una esquina del video."
+   }
+  ]
+ }
+]

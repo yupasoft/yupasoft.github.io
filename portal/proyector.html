@@ -19,11 +19,22 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .src video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .llenar .src video{object-fit:cover}
 .src iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-/* Sin señal: fondo azul con la cruz blanca al 6 %, igual que en Yupaletras */
-.src .sin{position:absolute;inset:0;background:#0C1A2E;display:flex;align-items:center;justify-content:center}
-.src .sin svg{width:min(100%,100vh);height:100%;opacity:.06}
+/* Sin nada proyectado: noche azul con luces suaves que se mueven y la cruz blanca con un brillo turquesa que respira.
+   Sin textos ni botones. (Christian la pidió «más llamativa» el 2026-12-05; antes era la cruz al 6 % sobre azul liso) */
+.cruz{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;container-type:size;background:radial-gradient(120% 90% at 50% 45%,#16305A 0%,#0C1A2E 58%,#070F1C 100%)}
+.cruz::before,.cruz::after{content:'';position:absolute;border-radius:50%;filter:blur(7cqmin);mix-blend-mode:screen;pointer-events:none}
+.cruz::before{width:72cqmin;height:72cqmin;left:-16cqmin;top:-22cqmin;background:#2ED3B7;opacity:.17;animation:czA 24s ease-in-out infinite alternate}
+.cruz::after{width:62cqmin;height:62cqmin;right:-16cqmin;bottom:-24cqmin;background:#F2A93B;opacity:.14;animation:czB 28s ease-in-out infinite alternate}
+.cruz .halo{position:absolute;width:64cqmin;height:64cqmin;border-radius:50%;background:radial-gradient(circle,rgba(46,211,183,.3),rgba(46,211,183,.08) 45%,transparent 68%);animation:czH 7s ease-in-out infinite}
+.cruz svg{position:relative;display:block;width:min(100cqw,100cqh);height:min(100cqw,100cqh);filter:drop-shadow(0 0 1.8cqmin rgba(46,211,183,.75)) drop-shadow(0 0 .5cqmin rgba(255,255,255,.6));animation:czR 7s ease-in-out infinite}
+@keyframes czA{to{transform:translate(20cqmin,14cqmin) scale(1.12)}}
+@keyframes czB{to{transform:translate(-16cqmin,-12cqmin) scale(1.1)}}
+@keyframes czH{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+@keyframes czR{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.68;transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.cruz *,.cruz::before,.cruz::after{animation:none!important}}
+.src:not(.on) .cruz,.src:not(.on) .cruz *{animation-play-state:paused}
+.src:not(.on) .cruz::before,.src:not(.on) .cruz::after{animation-play-state:paused}
 .src.con .sin{display:none}
-#negro{position:fixed;inset:0;background:#000;z-index:9}
 /* Pantalla de espera: azul de la noche con luces suaves que se mueven, el logo que respira y los textos. Todo crece con su espacio. */
 #s-espera{container-type:size;background:radial-gradient(120% 90% at 50% 40%,#16305A 0%,#0C1A2E 55%,#070F1C 100%)}
 #s-espera .luz{position:absolute;border-radius:50%;filter:blur(8cqmin);opacity:.55;mix-blend-mode:screen}
@@ -58,11 +69,10 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <body>
 <div id="esc"></div>
 <audio id="son" autoplay muted></audio>
-<div id="negro" hidden></div>
 <div id="pista" aria-hidden="true"><kbd>F11</kbd>pantalla completa</div>
 <script>
 'use strict';
-const CRUZ = '<div class="sin"><svg viewBox="0 0 1300 1300" aria-hidden="true"><path fill="#fff" d="M610 340h80v180h145v80H690v360h-80V600H465v-80h145z"/></svg></div>';
+const CRUZ = '<div class="sin cruz"><div class="halo"></div><svg viewBox="0 0 1300 1300" aria-hidden="true"><path fill="#fff" d="M610 340h80v180h145v80H690v360h-80V600H465v-80h145z"/></svg></div>';
 const G = { '1': [[0,0,100,100]], '2': [[0,0,50,100],[50,0,50,100]], '2g': [[0,0,66.6667,100],[66.6667,0,33.3333,100]],
   '3': [[0,0,66.6667,100],[66.6667,0,33.3333,50],[66.6667,50,33.3333,50]], '3c': [[0,0,33.3333,100],[33.3333,0,33.3334,100],[66.6667,0,33.3333,100]] };
 const $ = id => document.getElementById(id);
@@ -94,8 +104,9 @@ function video(k, flujo) {
 }
 let sonDe = null, dueno = null, espacio = false;
 window.ypRecibir = e => {
-  const z = G[e.dis] || G['1'], F = e.fuentes || {}, cam = n => { const c = (F.cams || []).find(x => x.num === n); return c ? c.stream : null; };
-  const vis = e.pan.slice(0, z.length);
+  // «En espera» (e.negro): solo la pantalla de espera, a todo lo ancho; al quitarla vuelve lo que había
+  const z = e.negro ? G['1'] : G[e.dis] || G['1'], F = e.fuentes || {}, cam = n => { const c = (F.cams || []).find(x => x.num === n); return c ? c.stream : null; };
+  const vis = e.negro ? ['espera'] : e.pan.slice(0, z.length);
   document.body.classList.toggle('llenar', !!e.llenar);
   // Solo se conecta lo que se ve: un video escondido no gasta
   for (const k of ['prog', 'cam1', 'cam2', 'cam3']) video(k, vis.includes(k) ? (k === 'prog' ? F.prog : cam(+k[3])) : null);
@@ -109,7 +120,6 @@ window.ypRecibir = e => {
   const a = $('son'), pista = F.prog ? F.prog.getAudioTracks()[0] || null : null;
   if (pista !== sonDe) { sonDe = pista; a.srcObject = pista ? new MediaStream([pista]) : null; }
   a.muted = !e.son; if (e.son && a.srcObject) a.play().catch(() => { });
-  $('negro').hidden = !e.negro;
 };
 // «Mostrar una ventana» de Yupaletras entrega su imagen aquí; se pasa al marco de las letras
 Object.defineProperty(window, 'ylVentana', { get() { try { const w = letras(); return typeof w.ylVentana === 'function' ? (f, k) => w.ylVentana(f, k) : undefined; } catch (e) { return undefined; } } });
@@ -135,7 +145,14 @@ window.ypPista = pista;
 const enVivo = () => { try { return !!(window.opener && !window.opener.closed && window.opener.YProy && window.opener.YProy.viva()); } catch (e) { return false; } };
 window.ypViva = enVivo;
 try { navigator.mediaDevices.setCaptureHandleConfig({ handle: 'yp-proyector', exposeOrigin: true, permittedOrigins: [location.origin] }); } catch (e) { }
-window.ypCompleta = () => { if (enVivo()) return pista(); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); else document.documentElement.requestFullscreen().catch(() => { }); };
+window.ypCompleta = () => { if (enVivo()) return pista(); if (document.fullscreenElement) { quiere = false; document.exitFullscreen().catch(() => { }); } else document.documentElement.requestFullscreen().catch(() => { }); };
+/* ¿Quedó fuera de pantalla completa sin que la persona lo pidiera? Chrome la quita cuando la ventana de control muestra un aviso, abre otra
+   ventana o un selector de archivos, siempre justo después de un clic o una tecla ahí. Si salió sin eso, fue la persona (Esc); con F, F11
+   o doble clic lo dice ypCompleta. Si no fue la persona, el control la repone con su próximo clic. */
+let quiere = false;
+const porAviso = () => { try { const o = window.opener; return !!(o && !o.closed && o.YProy && o.YProy.toque && Date.now() - o.YProy.toque() < 4000); } catch (e) { return false; } };
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) quiere = true; else if (!porAviso()) quiere = false; });
+window.ypFalta = () => quiere && !document.fullscreenElement && !enVivo();
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.yp === 'completa' && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => { }); });
 document.addEventListener('dblclick', window.ypCompleta);
 document.addEventListener('keydown', e => { if (e.key === 'F11' && enVivo()) return; if (e.key === 'f' || e.key === 'F' || e.key === 'F11') { if (!e.repeat) window.ypCompleta(); e.preventDefault(); } });
@@ -143,7 +160,7 @@ document.addEventListener('keydown', e => { if (e.key === 'F11' && enVivo()) ret
 const canalL = 'BroadcastChannel' in window ? new BroadcastChannel('yl_proyector') : null;
 document.addEventListener('keydown', e => {
   if (!canalL || e.ctrlKey || e.altKey || e.metaKey || !S.letras.classList.contains('on')) return;
-  if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Enter', 'Backspace', 'Home', 'End', 'b', 'B', '.'].includes(e.key)) { canalL.postMessage({ t: 'tecla', k: e.key }); e.preventDefault(); }
+  if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', ' ', 'Enter', 'Backspace', 'Home', 'End', 'b', 'B', '.', 'e', 'E'].includes(e.key)) { canalL.postMessage({ t: 'tecla', k: e.key }); e.preventDefault(); }
 });
 // Que la pantalla no se duerma mientras se proyecta
 const despierta = () => { try { if (document.visibilityState === 'visible' && navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { } };

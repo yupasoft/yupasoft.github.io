@@ -1,8 +1,8 @@
 /* YUPASOFT · Pixel, la mascota, en la esquina inferior derecha del portal y de las herramientas.
      <script src="../portal/pixel.js" defer></script>
    Cambia de pose sola, parpadea y saluda. Se corre si taparía un botón (y si no tiene dónde, deja pasar los clics).
-   Al entrar a cada pantalla sugiere ver las instrucciones con un globo de 4 segundos; al hacer clic en ella se abren
-   (instrucciones.js, con los videos de la carpeta instrucciones/). Mientras se transmite o se proyecta (ypOcupado) se queda
+   Al entrar a cada pantalla sugiere ver las instrucciones con un globo de 4 segundos; al hacer clic en ella sale la lista de temas
+   y Pixel enseña cada uno en la pantalla misma, con una nube (guia.js y guias/*.json; desde el 2026-12-05 ya no hay videos). Mientras se transmite o se proyecta (ypOcupado) se queda
    quieta y sin globo. En celulares no sale (pedido de Christian, 2026-12-03).
    No va en lo que ve el público: pantallas de proyección, celular que transmite ni letras compartidas.
    La imagen la dibuja entregables/2026-12-03_pixel-esquina/generar.mjs: una fila por pose y 4 cuadros por fila. */
@@ -25,9 +25,9 @@
     '#yupaPixel>b.on{opacity:1;visibility:visible;translate:0 0}' +
     '@media(max-width:700px){#yupaPixel{display:none!important}}' +
     '@media(prefers-reduced-motion:reduce){#yupaPixel,#yupaPixel>i{animation:none;transition:none}}@media print{#yupaPixel{display:none!important}}';
-  const caja = document.createElement('button'); caja.type = 'button'; caja.id = 'yupaPixel'; caja.title = 'Ver las instrucciones'; caja.setAttribute('aria-label', 'Pixel: ver las instrucciones'); caja.hidden = true;
+  const caja = document.createElement('button'); caja.type = 'button'; caja.id = 'yupaPixel'; caja.title = 'Pixel te enseña'; caja.setAttribute('aria-label', 'Pixel: te enseño cómo se usa'); caja.hidden = true;
   const dib = document.createElement('i'); caja.appendChild(dib); const globo = document.createElement('b'); globo.setAttribute('aria-hidden', 'true'); caja.appendChild(globo);
-  let pose = 'saludo', n = 0, dx = 0, dy = 0, guia = null;
+  let pose = 'saludo', n = 0, dx = 0, dy = 0;
 
   const cuadro = k => { dib.style.backgroundPosition = (k * 100 / 3) + '% ' + (POSES.indexOf(pose) * 100 / 8) + '%'; };
   const enVivo = () => { try { return !!(window.ypOcupado && window.ypOcupado()); } catch (e) { return false; } };
@@ -54,7 +54,7 @@
     caja.hidden = noVa(); if (caja.hidden) return;
     const w = caja.offsetWidth, h = caja.offsetHeight, m = innerWidth <= 700 ? 8 : 12, x0 = innerWidth - w - m, y0 = innerHeight - h - (m - 2);
     const sube = pie(x0, w), chico = innerWidth <= 700;
-    const bot = [...document.querySelectorAll(TOCA)].filter(e => e !== caja && !e.closest('#yupaGuia')).map(e => e.getBoundingClientRect())
+    const bot = [...document.querySelectorAll(TOCA)].filter(e => e !== caja && !e.closest('#ygMenu,#ygCapa')).map(e => e.getBoundingClientRect())
       .filter(r => r.width && r.height && r.right > innerWidth - 420 && r.bottom > innerHeight - 420 - sube && r.width * r.height < innerWidth * innerHeight * .25);
     const tapa = (x, y) => bot.reduce((s, r) => s + Math.max(0, Math.min(x + w - 8, r.right) - Math.max(x + 8, r.left)) * Math.max(0, Math.min(y + h, r.bottom) - Math.max(y + 6, r.top)), 0);
     let mejor = null;
@@ -80,16 +80,16 @@
   function callar() { clearTimeout(gt); globo.classList.remove('on'); }
   function sugerir() {
     const d = lugar().join('/'); if (parada()) return callar(); if (d === donde || caja.classList.contains('encima')) return;
-    donde = d; if (guia && guia.open) return;
+    donde = d; if (window.YupaGuia && YupaGuia.abierta()) return;
     globo.textContent = FRASES[frase++ % FRASES.length]; globo.classList.add('on'); if (pose !== 'saludo') cambiar('saludo');
     clearTimeout(gt); gt = setTimeout(callar, 4000);
   }
   let pide = null;
   function abrirGuia() {
     callar();
-    if (window.YupaGuia) { guia = YupaGuia.abrir(...lugar(), enVivo()); return; }
-    if (pide) return; pide = document.createElement('script'); pide.src = new URL('instrucciones.js', IMG).href;
-    pide.onload = () => { if (window.YupaGuia) guia = YupaGuia.abrir(...lugar(), enVivo()); }; pide.onerror = () => { pide = null; globo.textContent = 'No pude abrir las instrucciones. Revisa tu internet.'; globo.classList.add('on'); gt = setTimeout(callar, 4000); };
+    if (window.YupaGuia) { YupaGuia.menu(...lugar(), enVivo()); return; }
+    if (pide) return; pide = document.createElement('script'); pide.src = new URL('guia.js', IMG).href;
+    pide.onload = () => { if (window.YupaGuia) YupaGuia.menu(...lugar(), enVivo()); }; pide.onerror = () => { pide = null; globo.textContent = 'No pude abrir los temas. Revisa tu internet.'; globo.classList.add('on'); gt = setTimeout(callar, 4000); };
     document.head.appendChild(pide);
   }
   let pend = 0; const pronto = () => { clearTimeout(pend); pend = setTimeout(acomodar, 180); };

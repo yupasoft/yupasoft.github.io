@@ -1,0 +1,54 @@
+[
+ {
+  "id": "inventario-inicio",
+  "titulo": "Tu negocio de un vistazo",
+  "pantallas": ["inicio"],
+  "pasos": [
+   { "s": "#tabs", "t": "Estas son las secciones de tu Inventario. Haz clic en una para cambiar de pantalla." },
+   { "s": "#kpis, #vista .vacio:has([data-a=\"producto\"])", "t": "Aquí ves cómo va tu día: lo vendido, la ganancia, tu stock y lo que se acaba. Toca una tarjeta para ver el detalle.", "ir": "#tabs [data-v=\"inicio\"]" },
+   { "s": "#vista .barras, #vista .vacio:has([data-a=\"producto\"])", "t": "Este gráfico muestra lo que vendiste en los últimos 7 días. La barra de hoy resalta.", "ir": "#tabs [data-v=\"inicio\"]" },
+   { "s": "#topSemana, #vista .vacio:has([data-a=\"producto\"])", "t": "Aquí aparecen tus productos más vendidos de la semana, para que sepas qué se mueve más.", "ir": "#tabs [data-v=\"inicio\"]" },
+   { "s": "#kBajos, #vista .vacio:has([data-a=\"producto\"])", "t": "Por agotarse te avisa qué productos están por acabarse. ¡Así sabes qué volver a comprar!", "ir": "#tabs [data-v=\"inicio\"]" },
+   { "s": "#vista [data-a=\"vista\"][data-v=\"vender\"], body:not(:has(#vista [data-v=\"vender\"])) #tabs [data-v=\"vender\"]", "t": "Cuando llegue un cliente, haz clic en Nueva venta para cobrarle.", "ir": "#tabs [data-v=\"inicio\"]" }
+  ]
+ },
+ {
+  "id": "inventario-vender",
+  "titulo": "Registrar una venta",
+  "pantallas": ["vender"],
+  "pasos": [
+   { "s": "#tabs [data-v=\"vender\"]", "t": "En Vender registras cada venta. El stock se descuenta solo." },
+   { "s": "#qv, #vista [data-a=\"local\"]", "t": "Escribe aquí el nombre o código del producto. Si tienes pistola lectora, solo lee el código.", "ir": "#tabs [data-v=\"vender\"]" },
+   { "s": "#vista [data-a=\"escanear\"][data-v=\"venta\"], #vista [data-a=\"local\"]", "t": "¿No tienes pistola? Con Escanear lees el código de barras con la cámara.", "ir": "#tabs [data-v=\"vender\"]" },
+   { "s": "#sugerencias, #vista [data-a=\"local\"]", "t": "Toca un producto de esta lista para sumarlo a la venta. Verás cuánto te queda de cada uno.", "ir": "#tabs [data-v=\"vender\"]" },
+   { "s": "#carrito, #vista [data-a=\"local\"]", "t": "Aquí se arma la venta: cambia cantidades con + y −, y verás el total a cobrar.", "ir": "#tabs [data-v=\"vender\"]" },
+   { "s": "#bCobrar, #carrito:not(:has(#bCobrar)), #vista [data-a=\"local\"]", "t": "Cuando esté todo, haz clic en Cobrar. La venta queda guardada en Movimientos y Reportes.", "ir": "#tabs [data-v=\"vender\"]" }
+  ]
+ },
+ {
+  "id": "inventario-productos",
+  "titulo": "Productos, ingresos y ofertas",
+  "pantallas": ["inventario"],
+  "pasos": [
+   { "s": "#vista [data-a=\"producto\"]", "t": "Con Producto agregas lo que vendes: nombre, precio, costo y cuánto tienes.", "ir": "#tabs [data-v=\"inventario\"]" },
+   { "s": "#busca", "t": "Busca aquí por nombre, código o categoría para encontrar un producto rápido.", "ir": "#tabs [data-v=\"inventario\"]" },
+   { "s": "#vista .chips", "t": "Estos botones filtran tu lista: por categoría, los que están en oferta o los que se están acabando.", "ir": "#tabs [data-v=\"inventario\"]" },
+   { "s": "#lista", "t": "Toca un producto para abrir su ficha. Ahí registras un Ingreso cuando llega mercadería, o lo trasladas.", "ir": "#tabs [data-v=\"inventario\"]" },
+   { "s": "#vista [data-a=\"selec\"]", "t": "Con Ofertas eliges varios productos y les pones un descuento de una vez.", "ir": "#tabs [data-v=\"inventario\"]" },
+   { "s": "#vista [data-a=\"escaner\"]", "t": "Inventario con escáner te ayuda a contar o ingresar mercadería leyendo los códigos.", "ir": "#tabs [data-v=\"inventario\"]" }
+  ]
+ },
+ {
+  "id": "inventario-reportes",
+  "titulo": "Movimientos, reportes y locales",
+  "pantallas": ["movs", "reportes", "locales"],
+  "pasos": [
+   { "s": "#movs, #ventas", "t": "En Movimientos queda todo lo que entra y sale, con la fecha y quién lo hizo.", "ir": "#tabs [data-v=\"movs\"]" },
+   { "s": "#vista .seg:has([data-a=\"verVentas\"])", "t": "Cambia aquí entre Entradas y salidas o solo Ventas. Toca una venta para ver su detalle.", "ir": "#tabs [data-v=\"movs\"]" },
+   { "s": "#vista .kpis:has(#rVendido)", "t": "En Reportes ves cuánto vendiste, tu ganancia y cuánto vale tu mercadería.", "ir": "#tabs [data-v=\"reportes\"]" },
+   { "s": "#vista .seg:has([data-a=\"rango\"])", "t": "Elige el periodo que quieres ver: hoy, 7, 30 o 90 días.", "ir": "#tabs [data-v=\"reportes\"]" },
+   { "s": "#bExcel", "t": "Con Excel descargas tu información en una hoja de cálculo, para guardarla o imprimirla." },
+   { "s": "#locales", "t": "En Locales ves tus tiendas o almacenes. Cada uno lleva su propio stock.", "ir": "#tabs [data-v=\"locales\"]" }
+  ]
+ }
+]

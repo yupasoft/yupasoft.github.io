@@ -1,0 +1,10 @@
+[
+ {"id": "probador", "titulo": "Ver una página como en un celular", "pantallas": [""], "pasos": [
+  {"s": "#url", "t": "Pega aquí el enlace de la página que quieres ver."},
+  {"s": "#go", "t": "Y presiona «Cargar»."},
+  {"s": "#disp", "t": "Aquí eliges el modelo de celular."},
+  {"s": "#stage", "t": "La página se ve aquí, como en ese celular. Puedes tocar y navegar dentro."},
+  {"s": "#rot", "t": "Con «Girar» lo ves echado, como se ven los videos."},
+  {"s": "#mas", "t": "Y con «Agregar pantalla» comparas hasta tres celulares a la vez."}
+ ]}
+]

@@ -17,10 +17,14 @@
   const DIS = { '1': 1, '2': 2, '2g': 2, '3': 3, '3c': 3 };
   const NOMBRE_DIS = { '1': 'Una pantalla', '2': 'Dos iguales', '2g': 'Una grande y una chica', '3': 'Una grande y dos chicas', '3c': 'Tres columnas' };
   const FUENTES = [['prog', 'En vivo (con logo y textos)'], ['cam1', 'Cámara 1'], ['cam2', 'Cámara 2'], ['cam3', 'Cámara 3'], [LETRAS, 'Yupaletras'], ['espera', 'Pantalla de espera']];
-  const RAPIDAS = [
-    ['Solo video', '1', ['prog']], ['Solo letras', '1', [LETRAS]], ['Video y letras', '2', ['prog', LETRAS]],
-    ['2 cámaras', '2', ['cam1', 'cam2']], ['3 cámaras', '3c', ['cam1', 'cam2', 'cam3']], ['2 cám. y letras', '3', [LETRAS, 'cam1', 'cam2']],
-    ['☕ Pantalla de espera', '1', ['espera']]];
+  const CORTO = { prog: 'En vivo', cam1: 'Cám. 1', cam2: 'Cám. 2', cam3: 'Cám. 3', [LETRAS]: 'Letras', espera: 'Espera' };
+  // Una sola cosa en toda la pantalla
+  const SOLAS = [['prog', 'Video en vivo', 'Lo que sale en la transmisión, con logo y textos'], [LETRAS, 'Letras', 'Lo que se proyecta en Yupaletras'],
+    ['cam1', 'Cámara 1'], ['cam2', 'Cámara 2'], ['cam3', 'Cámara 3'], ['espera', '☕ Pantalla de espera', 'Una pantalla bonita con el logo de tu organización, para antes de empezar o en los descansos']];
+  // Varias cosas a la vez
+  const RAPIDAS = [['Video y letras', '2', ['prog', LETRAS]], ['2 cámaras', '2', ['cam1', 'cam2']], ['3 cámaras', '3c', ['cam1', 'cam2', 'cam3']], ['2 cám. y letras', '3', [LETRAS, 'cam1', 'cam2']]];
+  const PARTE = { '1': ['Toda la pantalla'], '2': ['Izquierda', 'Derecha'], '2g': ['Grande', 'Chica'], '3': ['Grande', 'Arriba', 'Abajo'], '3c': ['Izquierda', 'Centro', 'Derecha'] };
+  let armar = false;      // «Armar a mi gusto» abierto
   let E = { dis: '1', pan: ['prog', LETRAS, 'cam1'], llenar: false, negro: false, son: false };
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE) || 'null');
@@ -125,6 +129,43 @@
     try { win.postMessage({ yp: 'completa' }, { targetOrigin: location.origin, delegate: 'fullscreen' }); }
     catch (e) { aviso('Dale doble clic a la ventana del proyector para ponerla a pantalla completa.'); }
   }
+  /* Chrome saca de pantalla completa al proyector cada vez que esta página (o una herramienta dentro del espacio) muestra un aviso,
+     abre otra ventana o un selector (archivo, carpeta, «Mostrar una ventana»): es una regla de seguridad del navegador.
+     Si la persona no salió a propósito, se vuelve a poner sola con el siguiente clic o tecla en el control. */
+  function reponer() {
+    setTimeout(() => {
+      if (!abierta() || vivo) return;
+      let f = false; try { f = !!(win.ypFalta && win.ypFalta()); } catch (e) { }
+      if (!f) return;
+      try { win.postMessage({ yp: 'completa' }, { targetOrigin: location.origin, delegate: 'fullscreen' }); } catch (e) { }
+    }, 60);
+  }
+  let toque = 0;      // último clic o tecla en el control: si Chrome saca al proyector justo después, fue por un aviso de aquí, no por la persona
+  // Marca propia de esta página: una herramienta que carga su propia copia de este archivo (Yupavideo) marca su documento con la suya
+  const MARCA = '__ypRep_' + Math.random().toString(36).slice(2);
+  function vigilarDoc(doc) {
+    const k = MARCA;
+    try {
+      if (!doc || doc[k]) return; doc[k] = true;
+      if (doc === document) {
+        doc.addEventListener('pointerdown', () => { toque = Date.now(); }, true);
+        doc.addEventListener('click', () => { toque = Date.now(); reponer(); }, true);
+        doc.addEventListener('keydown', e => { if (e.key !== 'Escape') { toque = Date.now(); reponer(); } }, true);
+        return;
+      }
+      // Dentro de una herramienta del espacio, el permiso del clic es de la herramienta: el pedido tiene que salir de su propio código
+      // (se arma con el Function de la herramienta, así las funciones son suyas)
+      new doc.defaultView.Function(`
+        const Y = () => { try { return parent.YProy || null; } catch (e) { return null; } };
+        const marcar = () => { const y = Y(); if (y) y.marcar(); };
+        const reponer = () => setTimeout(() => { const y = Y(); if (!y || y.viva()) return; const w = y.ventana(); let f = false; try { f = !!(w && w.ypFalta && w.ypFalta()); } catch (e) { }
+          if (f) try { w.postMessage({ yp: 'completa' }, { targetOrigin: location.origin, delegate: 'fullscreen' }); } catch (e) { } }, 60);
+        document.addEventListener('pointerdown', marcar, true);
+        document.addEventListener('click', () => { marcar(); reponer(); }, true);
+        document.addEventListener('keydown', e => { if (e.key !== 'Escape') { marcar(); reponer(); } }, true);`)();
+    } catch (e) { try { doc[k] = false; } catch (x) { } }
+  }
+  vigilarDoc(document);
   function fuentes(d) {
     F = d ? { prog: d.prog || null, cams: (d.cams || []).slice() } : { prog: null, cams: [] };
     empujar(); pintar();
@@ -159,7 +200,19 @@
 .yp .yp-esp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center}
 .yp .yp-logo{height:64px;border-radius:9px;border:1px dashed var(--borde);display:grid;place-items:center;font-size:11px;opacity:.9;overflow:hidden;background:repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0 0/12px 12px}
 .yp .yp-logo img{max-width:90%;max-height:56px;object-fit:contain}
-.yp .yp-col{display:flex;flex-direction:column;gap:6px}`;
+.yp .yp-col{display:flex;flex-direction:column;gap:6px}
+.yp .yp-3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.yp .yp-3 button{padding:6px 2px;font-size:12px}
+.yp .yp-ancho{grid-column:1 / -1}
+.yp details{border:1px solid var(--borde);border-radius:10px;padding:0 8px}
+.yp details[open]{padding-bottom:8px}
+.yp summary{cursor:pointer;font-weight:600;padding:8px 0;list-style:none}
+.yp summary::-webkit-details-marker{display:none}
+.yp summary::before{content:'▸ ';display:inline-block;transition:rotate .15s}
+.yp details[open] summary::before{rotate:90deg}
+.yp details>.yp-col{gap:8px}
+.yp .yp-parte{font-size:12px;font-weight:600;opacity:.85}
+.yp .yp-nota{font-size:11.5px;line-height:1.4;opacity:.75;margin-top:-3px}`;
   const MINI = {
     '1': '<rect x="1" y="1" width="24" height="16" rx="2"/>', '2': '<rect x="1" y="3" width="11.4" height="12" rx="2"/><rect x="13.6" y="3" width="11.4" height="12" rx="2"/>',
     '2g': '<rect x="1" y="1" width="15.5" height="16" rx="2"/><rect x="17.7" y="5.5" width="7.3" height="7" rx="1.5"/>',
@@ -182,25 +235,45 @@
       const bt = (k, txt, fn, on, tip) => { const b = el('button', '', txt); b.type = 'button'; b.dataset.k = k; b.onclick = fn; if (on !== undefined) b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (tip) b.title = tip; return b; };
       const a = bt('abrir', ab ? 'Ver la ventana' : 'Abrir el proyector', () => abrir(null, true)); a.classList.add('yp-abrir'); d.appendChild(a);
       const hay = { letras: true, prog: true, espera: true }; F.cams.forEach(c => { hay['cam' + c.num] = true; });
-      const g1 = el('div', 'yp-2');
-      RAPIDAS.forEach(([n, dis, pan], i) => { const b = bt('r' + i, n, () => poner(dis, pan), E.dis === dis && pan.every((x, j) => E.pan[j] === x)); if (pan.some(x => !hay[x])) { b.disabled = true; b.title = 'Faltan cámaras conectadas'; } if (pan[0] === 'espera') { b.style.gridColumn = '1 / -1'; b.title = 'Una pantalla bonita con el logo de tu organización, para antes de empezar o en los descansos'; } g1.appendChild(b); });
-      d.appendChild(el('div', 'yp-rot', 'Qué se ve')); d.appendChild(g1);
-      const g2 = el('div', 'yp-5');
-      Object.keys(DIS).forEach(k => { const b = bt('d' + k, '', () => { E.dis = k; cambio(); }, E.dis === k, NOMBRE_DIS[k]); b.setAttribute('aria-label', NOMBRE_DIS[k]); b.innerHTML = '<svg viewBox="0 0 26 18" fill="currentColor" aria-hidden="true">' + MINI[k] + '</svg>'; g2.appendChild(b); });
-      d.appendChild(el('div', 'yp-rot', 'Distribución')); d.appendChild(g2);
+      const falta = (b, pan) => { if (pan.some(x => !hay[x])) { b.disabled = true; b.title = 'Esa cámara no está conectada'; } };
+      // 1) Una sola cosa en toda la pantalla
+      d.appendChild(el('div', 'yp-rot', 'Qué se ve'));
+      const fila = (cls, ids) => { const g = el('div', cls); SOLAS.filter(x => ids.includes(x[0])).forEach(([id, n, tip]) => { const b = bt('f-' + id, n, () => poner('1', [id]), E.dis === '1' && E.pan[0] === id, tip); falta(b, [id]); g.appendChild(b); }); d.appendChild(g); };
+      fila('yp-2', ['prog', LETRAS]); fila('yp-3', ['cam1', 'cam2', 'cam3']); fila('yp-col', ['espera']);
+      // 2) Varias a la vez
+      d.appendChild(el('div', 'yp-rot', 'Varias a la vez'));
+      const g2 = el('div', 'yp-2');
+      RAPIDAS.forEach(([n, dis, pan], i) => { const b = bt('r' + i, n, () => poner(dis, pan), E.dis === dis && pan.every((x, j) => E.pan[j] === x)); falta(b, pan); g2.appendChild(b); });
+      d.appendChild(g2);
+      // 3) Armar a mi gusto: la forma de la pantalla y qué va en cada parte, con botones
+      const esRapida = (E.dis === '1') || RAPIDAS.some(([, dis, pan]) => E.dis === dis && pan.every((x, j) => E.pan[j] === x));
+      const det = el('details'); det.open = armar || !esRapida;
+      const sm = el('summary', '', 'Armar a mi gusto'); sm.dataset.k = 'armar'; det.appendChild(sm);
+      sm.onclick = () => { det.dataset.mano = '1'; }; det.ontoggle = () => { if (det.dataset.mano) armar = det.open; };      // solo cuenta lo que abre o cierra la persona
+      const cc = el('div', 'yp-col');
+      cc.appendChild(el('div', 'yp-parte', 'Forma de la pantalla'));
+      const g3 = el('div', 'yp-5');
+      Object.keys(DIS).forEach(k => { const b = bt('d' + k, '', () => { E.dis = k; armar = true; cambio(); }, E.dis === k, NOMBRE_DIS[k]); b.setAttribute('aria-label', NOMBRE_DIS[k]); b.innerHTML = '<svg viewBox="0 0 26 18" fill="currentColor" aria-hidden="true">' + MINI[k] + '</svg>'; g3.appendChild(b); });
+      cc.appendChild(g3);
       visibles().forEach((f, i) => {
-        const l = el('label', 'yp-l'); l.appendChild(el('i', '', String(i + 1)));
-        const s = el('select'); s.dataset.k = 's' + i; s.setAttribute('aria-label', 'Qué va en la parte ' + (i + 1));
-        FUENTES.forEach(([id, n]) => { const o = el('option', '', n + (hay[id] ? '' : ' (sin conectar)')); o.value = id; s.appendChild(o); });
-        s.value = f; s.onchange = () => elegir(i, s.value); l.appendChild(s); d.appendChild(l);
+        cc.appendChild(el('div', 'yp-parte', DIS[E.dis] > 1 ? 'Parte ' + (i + 1) + ' · ' + PARTE[E.dis][i] : 'Qué va'));
+        const g = el('div', 'yp-3');
+        FUENTES.forEach(([id, n]) => { const b = bt('p' + i + '-' + id, CORTO[id], () => { armar = true; elegir(i, id); }, f === id, n + (hay[id] ? '' : ' (sin conectar)')); if (!hay[id]) b.style.opacity = '.55'; g.appendChild(b); });
+        cc.appendChild(g);
       });
-      const g3 = el('div', 'yp-2');
-      g3.appendChild(bt('ll', 'Llenar espacio', () => { E.llenar = !E.llenar; cambio(); }, E.llenar, 'Marcado: cada video ocupa todo su espacio y se recortan los bordes. Sin marcar: se ve completo'));
-      const n = bt('ne', 'Pantalla negra', () => { E.negro = !E.negro; cambio(); }, E.negro); n.disabled = !ab; g3.appendChild(n);
-      const s = bt('so', 'Con sonido', () => { E.son = !E.son; cambio(); }, E.son, 'Sonido de Yupavideo por el proyector. Cuidado: si los celulares están en la misma sala puede acoplar (pitido)'); s.disabled = !ab; g3.appendChild(s);
-      const c = bt('co', 'Completa', completa, undefined, 'Pone el proyector a pantalla completa'); c.disabled = !ab; g3.appendChild(c);
-      d.appendChild(g3);
-      d.appendChild(bt('us', vivo ? 'Una sola computadora: sí' : 'Una sola computadora', unaSola, !!vivo, 'Para transmitir esta ventana (Zoom, Meet…) desde esta misma computadora: se sigue viendo aunque le pongas otras ventanas encima'));
+      det.appendChild(cc); d.appendChild(det);
+      // 4) Cómo se ve
+      d.appendChild(el('div', 'yp-rot', 'En la pantalla'));
+      const g4 = el('div', 'yp-2');
+      g4.appendChild(bt('ll', 'Sin bordes negros', () => { E.llenar = !E.llenar; cambio(); }, E.llenar, 'Encendido: cada video se agranda hasta llenar su parte y se recorta un poco por los costados. Apagado: el video se ve completo, con franjas negras si no encaja'));
+      // «En espera» reemplaza a la pantalla negra (pedido de Christian, 2026-12-05): tapa todo con la pantalla de espera mientras oran o
+      // cambian de momento; otro clic y vuelve lo de antes. (Por dentro sigue llamándose «negro»: así lo entienden las ventanas ya abiertas)
+      const n = bt('ne', '⏸ En espera', () => { E.negro = !E.negro; cambio(); }, E.negro, 'Tapa todo con la pantalla de espera (logo y textos) mientras oran o cambian de momento. Otro clic y vuelve lo de antes'); n.disabled = !ab; g4.appendChild(n);
+      const s = bt('so', 'Con sonido', () => { E.son = !E.son; cambio(); }, E.son, 'Sonido de Yupavideo por el proyector. Cuidado: si los celulares están en la misma sala puede acoplar (pitido)'); s.disabled = !ab; g4.appendChild(s);
+      const c = bt('co', 'Pantalla completa', completa, undefined, 'Pone el proyector a pantalla completa'); c.disabled = !ab; g4.appendChild(c);
+      d.appendChild(g4);
+      d.appendChild(bt('us', vivo ? 'Una sola computadora: sí' : 'Una sola computadora', unaSola, !!vivo, 'Para transmitir esta ventana (Zoom, Meet, OBS…) desde esta misma computadora: se sigue viendo aunque le pongas otras ventanas encima'));
+      d.appendChild(el('div', 'yp-nota', 'Solo si mandas el proyector por Zoom, Meet u OBS desde esta misma computadora. Con proyector o TV por cable no hace falta.'));
       // Pantalla de espera: logo y textos
       d.appendChild(el('div', 'yp-rot', 'Pantalla de espera'));
       const ce = el('div', 'yp-esp');
@@ -214,9 +287,9 @@
       d.appendChild(campo('t1', 'Texto grande · Ej.: Bienvenidos', 60)); d.appendChild(campo('t2', 'Texto pequeño · Ej.: En breve comenzamos', 80));
       if (ab) d.appendChild(bt('ce', 'Cerrar el proyector', cerrar));
       caja.appendChild(d);
-      if (foco) { const x = d.querySelector('[data-k="' + foco + '"]'); if (x) x.focus(); }
+      if (foco) { const x = d.querySelector('[data-k="' + foco + '"]'); if (x) { x.focus(); if (x.tagName === 'INPUT') x.setSelectionRange(x.value.length, x.value.length); } }
     });
     document.dispatchEvent(new CustomEvent('yproy'));
   }
-  window.YProy = { abrir, cerrar, conectar, fuentes, panel, muestra, poner, completa, abierta, viva: () => !!vivo, ventana: () => abierta() ? win : null, estado };
+  window.YProy = { vigilarDoc, toque: () => toque, marcar: () => { toque = Date.now(); }, abrir, cerrar, conectar, fuentes, panel, muestra, poner, completa, abierta, viva: () => !!vivo, ventana: () => abierta() ? win : null, estado };
 })();

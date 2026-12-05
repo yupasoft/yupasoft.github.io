@@ -1,0 +1,8 @@
+[
+ {"id": "portal-entrar", "titulo": "Tu portal y tus herramientas", "pantallas": ["", "mis", "herr"], "pasos": [
+  {"s": ".herr [data-a=\"abrir\"], .herr .tarjeta, .herr", "t": "Aquí están tus herramientas. Haz clic en una para abrirla.", "ir": "#navCli [data-v=\"herr\"], .lateral [data-v=\"mis\"]"},
+  {"s": "#navCli [data-v=\"cuenta\"]", "t": "En «Mi cuenta» ves tus datos y cambias tu contraseña."},
+  {"s": "#navCli [data-v=\"herr\"], .lateral [data-v=\"mis\"]", "t": "Y con este botón vuelves a tus herramientas."},
+  {"s": "#bSalir", "t": "Cuando termines, aquí cierras tu sesión. Hazlo siempre si la computadora no es tuya."}
+ ]}
+]
