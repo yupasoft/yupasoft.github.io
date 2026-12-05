@@ -1,7 +1,7 @@
 // Portal Yupasoft · service worker
 // Siempre intenta traer la versión nueva; si no hay internet, usa la guardada.
 // Las llamadas a Supabase NO pasan por aquí (son de otro dominio).
-const CACHE = 'yupasoft-portal-v26';
+const CACHE = 'yupasoft-portal-v27';
 const ARCHIVOS = ['./', './index.html', './exportar-excel.js', './vivo.css', './tema.css', './vivo.js', './apps.js', './espacio.html', './proyector.js', './pixel.js', './instrucciones.js', './pixel.webp', './proyector.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

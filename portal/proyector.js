@@ -16,15 +16,38 @@
   const CLAVE = 'yp_proyector', LETRAS = 'letras';
   const DIS = { '1': 1, '2': 2, '2g': 2, '3': 3, '3c': 3 };
   const NOMBRE_DIS = { '1': 'Una pantalla', '2': 'Dos iguales', '2g': 'Una grande y una chica', '3': 'Una grande y dos chicas', '3c': 'Tres columnas' };
-  const FUENTES = [['prog', 'En vivo (con logo y textos)'], ['cam1', 'Cámara 1'], ['cam2', 'Cámara 2'], ['cam3', 'Cámara 3'], [LETRAS, 'Yupaletras']];
+  const FUENTES = [['prog', 'En vivo (con logo y textos)'], ['cam1', 'Cámara 1'], ['cam2', 'Cámara 2'], ['cam3', 'Cámara 3'], [LETRAS, 'Yupaletras'], ['espera', 'Pantalla de espera']];
   const RAPIDAS = [
     ['Solo video', '1', ['prog']], ['Solo letras', '1', [LETRAS]], ['Video y letras', '2', ['prog', LETRAS]],
-    ['2 cámaras', '2', ['cam1', 'cam2']], ['3 cámaras', '3c', ['cam1', 'cam2', 'cam3']], ['2 cám. y letras', '3', [LETRAS, 'cam1', 'cam2']]];
+    ['2 cámaras', '2', ['cam1', 'cam2']], ['3 cámaras', '3c', ['cam1', 'cam2', 'cam3']], ['2 cám. y letras', '3', [LETRAS, 'cam1', 'cam2']],
+    ['☕ Pantalla de espera', '1', ['espera']]];
   let E = { dis: '1', pan: ['prog', LETRAS, 'cam1'], llenar: false, negro: false, son: false };
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE) || 'null');
     if (g && DIS[g.dis] && Array.isArray(g.pan) && new Set(g.pan).size === 3 && g.pan.every(p => FUENTES.some(f => f[0] === p))) E = { dis: g.dis, pan: g.pan, llenar: !!g.llenar, negro: false, son: false };
   } catch (e) { }
+  /* Pantalla de espera: logo de la organización y dos textos. Se guarda en este equipo (el logo, reducido). */
+  const CLAVE_ESP = 'yp_espera';
+  let ESP = { logo: null, t1: 'Bienvenidos', t2: 'En breve comenzamos' };
+  try { const g = JSON.parse(localStorage.getItem(CLAVE_ESP) || 'null'); if (g) ESP = { logo: /^data:image\/(png|jpeg|webp);base64,/.test(g.logo || '') ? g.logo : null, t1: String(g.t1 == null ? ESP.t1 : g.t1).slice(0, 60), t2: String(g.t2 == null ? ESP.t2 : g.t2).slice(0, 80) }; } catch (e) { }
+  function guardarEsp() { try { localStorage.setItem(CLAVE_ESP, JSON.stringify(ESP)); } catch (e) { aviso('El logo es muy pesado para guardarlo en este equipo. Prueba con uno más liviano.'); } empujar(); }
+  function subirLogo() {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp,image/svg+xml';
+    i.onchange = () => {
+      const f = i.files[0]; if (!f) return;
+      const u = URL.createObjectURL(f), im = new Image();
+      im.onerror = () => { URL.revokeObjectURL(u); aviso('No se pudo leer esa imagen. Prueba con un PNG o JPG.'); };
+      im.onload = () => {
+        URL.revokeObjectURL(u);
+        const w = im.naturalWidth || 800, h = im.naturalHeight || 800, k = Math.min(1, 900 / Math.max(w, h)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let d = c.toDataURL('image/png'); if (d.length > 1200000) d = c.toDataURL('image/webp', 0.9);      // PNG conserva el fondo transparente
+        ESP.logo = d; guardarEsp(); firma = ''; pintar();
+      };
+      im.src = u;
+    };
+    i.click();
+  }
   let vivo = null, avisado = false;      // «Una sola computadora»: la captura que mantiene pintando la ventana aunque otra la tape
   let win = null, F = { prog: null, cams: [] }, paneles = [], vigia = 0;
   const abierta = () => { try { return !!(win && !win.closed); } catch (e) { return false; } };
@@ -32,7 +55,7 @@
   const muestra = f => abierta() && !E.negro && visibles().includes(f);
 
   function aviso(t) { const f = window.ypAviso; if (f) f(t); }
-  function estado() { return { dis: E.dis, pan: E.pan.slice(), llenar: E.llenar, negro: E.negro, son: E.son, fuentes: F }; }
+  function estado() { return { dis: E.dis, pan: E.pan.slice(), llenar: E.llenar, negro: E.negro, son: E.son, fuentes: F, espera: ESP }; }
   function empujar() { if (abierta()) { try { if (win.ypRecibir) win.ypRecibir(estado()); } catch (e) { } } }
   function cambio() {
     try { localStorage.setItem(CLAVE, JSON.stringify({ dis: E.dis, pan: E.pan, llenar: E.llenar })); } catch (e) { }
@@ -130,7 +153,13 @@
 .yp .yp-rot{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-top:3px}
 .yp .yp-l{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:center;color:inherit}
 .yp .yp-l i{font:600 12px 'IBM Plex Mono',monospace;text-align:center;opacity:.8}
-.yp .yp-l select{width:100%;font-weight:500}`;
+.yp .yp-l select{width:100%;font-weight:500}
+.yp input{font:inherit;font-weight:500;border-radius:9px;border:1px solid var(--borde);background:var(--panel2);color:inherit;padding:8px 9px;min-width:0;width:100%}
+.yp input:focus-visible{outline:2px solid #F2A93B;outline-offset:2px}
+.yp .yp-esp{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center}
+.yp .yp-logo{height:64px;border-radius:9px;border:1px dashed var(--borde);display:grid;place-items:center;font-size:11px;opacity:.9;overflow:hidden;background:repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0 0/12px 12px}
+.yp .yp-logo img{max-width:90%;max-height:56px;object-fit:contain}
+.yp .yp-col{display:flex;flex-direction:column;gap:6px}`;
   const MINI = {
     '1': '<rect x="1" y="1" width="24" height="16" rx="2"/>', '2': '<rect x="1" y="3" width="11.4" height="12" rx="2"/><rect x="13.6" y="3" width="11.4" height="12" rx="2"/>',
     '2g': '<rect x="1" y="1" width="15.5" height="16" rx="2"/><rect x="17.7" y="5.5" width="7.3" height="7" rx="1.5"/>',
@@ -152,9 +181,9 @@
       caja.textContent = ''; const d = el('div', 'yp');
       const bt = (k, txt, fn, on, tip) => { const b = el('button', '', txt); b.type = 'button'; b.dataset.k = k; b.onclick = fn; if (on !== undefined) b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (tip) b.title = tip; return b; };
       const a = bt('abrir', ab ? 'Ver la ventana' : 'Abrir el proyector', () => abrir(null, true)); a.classList.add('yp-abrir'); d.appendChild(a);
-      const hay = { letras: true, prog: true }; F.cams.forEach(c => { hay['cam' + c.num] = true; });
+      const hay = { letras: true, prog: true, espera: true }; F.cams.forEach(c => { hay['cam' + c.num] = true; });
       const g1 = el('div', 'yp-2');
-      RAPIDAS.forEach(([n, dis, pan], i) => { const b = bt('r' + i, n, () => poner(dis, pan), E.dis === dis && pan.every((x, j) => E.pan[j] === x)); if (pan.some(x => !hay[x])) { b.disabled = true; b.title = 'Faltan cámaras conectadas'; } g1.appendChild(b); });
+      RAPIDAS.forEach(([n, dis, pan], i) => { const b = bt('r' + i, n, () => poner(dis, pan), E.dis === dis && pan.every((x, j) => E.pan[j] === x)); if (pan.some(x => !hay[x])) { b.disabled = true; b.title = 'Faltan cámaras conectadas'; } if (pan[0] === 'espera') { b.style.gridColumn = '1 / -1'; b.title = 'Una pantalla bonita con el logo de tu organización, para antes de empezar o en los descansos'; } g1.appendChild(b); });
       d.appendChild(el('div', 'yp-rot', 'Qué se ve')); d.appendChild(g1);
       const g2 = el('div', 'yp-5');
       Object.keys(DIS).forEach(k => { const b = bt('d' + k, '', () => { E.dis = k; cambio(); }, E.dis === k, NOMBRE_DIS[k]); b.setAttribute('aria-label', NOMBRE_DIS[k]); b.innerHTML = '<svg viewBox="0 0 26 18" fill="currentColor" aria-hidden="true">' + MINI[k] + '</svg>'; g2.appendChild(b); });
@@ -172,6 +201,17 @@
       const c = bt('co', 'Completa', completa, undefined, 'Pone el proyector a pantalla completa'); c.disabled = !ab; g3.appendChild(c);
       d.appendChild(g3);
       d.appendChild(bt('us', vivo ? 'Una sola computadora: sí' : 'Una sola computadora', unaSola, !!vivo, 'Para transmitir esta ventana (Zoom, Meet…) desde esta misma computadora: se sigue viendo aunque le pongas otras ventanas encima'));
+      // Pantalla de espera: logo y textos
+      d.appendChild(el('div', 'yp-rot', 'Pantalla de espera'));
+      const ce = el('div', 'yp-esp');
+      const lg = el('div', 'yp-logo'); if (ESP.logo) { const im = el('img'); im.src = ESP.logo; im.alt = 'Logo de la organización'; lg.appendChild(im); } else lg.textContent = 'Sin logo';
+      ce.appendChild(lg);
+      const cb = el('div', 'yp-col');
+      cb.appendChild(bt('lg', ESP.logo ? 'Cambiar logo' : '＋ Subir logo', subirLogo, undefined, 'PNG con fondo transparente se ve mejor'));
+      if (ESP.logo) cb.appendChild(bt('lq', 'Quitar logo', () => { ESP.logo = null; guardarEsp(); firma = ''; pintar(); }));
+      ce.appendChild(cb); d.appendChild(ce);
+      const campo = (k, ph, max) => { const x = el('input'); x.dataset.k = k; x.maxLength = max; x.placeholder = ph; x.value = ESP[k]; x.setAttribute('aria-label', ph); x.oninput = () => { ESP[k] = x.value; guardarEsp(); }; return x; };
+      d.appendChild(campo('t1', 'Texto grande · Ej.: Bienvenidos', 60)); d.appendChild(campo('t2', 'Texto pequeño · Ej.: En breve comenzamos', 80));
       if (ab) d.appendChild(bt('ce', 'Cerrar el proyector', cerrar));
       caja.appendChild(d);
       if (foco) { const x = d.querySelector('[data-k="' + foco + '"]'); if (x) x.focus(); }

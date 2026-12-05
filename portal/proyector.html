@@ -24,6 +24,30 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .src .sin svg{width:min(100%,100vh);height:100%;opacity:.06}
 .src.con .sin{display:none}
 #negro{position:fixed;inset:0;background:#000;z-index:9}
+/* Pantalla de espera: azul de la noche con luces suaves que se mueven, el logo que respira y los textos. Todo crece con su espacio. */
+#s-espera{container-type:size;background:radial-gradient(120% 90% at 50% 40%,#16305A 0%,#0C1A2E 55%,#070F1C 100%)}
+#s-espera .luz{position:absolute;border-radius:50%;filter:blur(8cqmin);opacity:.55;mix-blend-mode:screen}
+#s-espera .l1{width:70cqmin;height:70cqmin;left:-12cqmin;top:-18cqmin;background:#2ED3B7;opacity:.28;animation:espA 22s ease-in-out infinite alternate}
+#s-espera .l2{width:60cqmin;height:60cqmin;right:-14cqmin;bottom:-20cqmin;background:#F2A93B;opacity:.22;animation:espB 26s ease-in-out infinite alternate}
+#s-espera .l3{width:50cqmin;height:50cqmin;left:40%;top:55%;background:#5B7CFF;opacity:.2;animation:espA 30s ease-in-out infinite alternate-reverse}
+#s-espera .grano{position:absolute;inset:0;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/4cqmin 4cqmin;mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 75%);animation:espG 40s linear infinite}
+#s-espera .caja{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqmin;padding:6cqmin;text-align:center;color:#F4F7FA;font-family:Sora,'Segoe UI',system-ui,sans-serif}
+#s-espera .anillo{position:relative;display:grid;place-items:center}
+#s-espera .anillo::before{content:'';position:absolute;inset:-6cqmin;border-radius:50%;background:radial-gradient(circle,#2ED3B733 0,transparent 65%);animation:espR 6s ease-in-out infinite}
+#s-espera img{position:relative;max-width:min(46cqw,60cqmin);max-height:38cqh;object-fit:contain;filter:drop-shadow(0 1.2cqmin 3cqmin rgba(0,0,0,.45));animation:espR 6s ease-in-out infinite}
+#s-espera .t1{font-weight:700;font-size:clamp(14px,7.5cqmin,120px);letter-spacing:.02em;line-height:1.1;text-wrap:balance;animation:espT 1.2s cubic-bezier(.2,.8,.2,1) both}
+#s-espera .t2{font-weight:400;font-size:clamp(10px,3.4cqmin,54px);letter-spacing:.18em;text-transform:uppercase;color:#C9D6E6;animation:espT 1.2s .25s cubic-bezier(.2,.8,.2,1) both}
+#s-espera .pts{display:flex;gap:1.6cqmin}
+#s-espera .pts i{width:1.3cqmin;height:1.3cqmin;border-radius:50%;background:#2ED3B7;animation:espP 1.6s ease-in-out infinite}
+#s-espera .pts i:nth-child(2){animation-delay:.2s;background:#F4F7FA}#s-espera .pts i:nth-child(3){animation-delay:.4s;background:#F2A93B}
+@keyframes espA{to{transform:translate(18cqmin,14cqmin) scale(1.15)}}
+@keyframes espB{to{transform:translate(-16cqmin,-12cqmin) scale(1.1)}}
+@keyframes espG{to{background-position:4cqmin 40cqmin}}
+@keyframes espR{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@keyframes espT{from{opacity:0;transform:translateY(2cqmin)}to{opacity:1;transform:none}}
+@keyframes espP{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-.8cqmin)}}
+#s-espera:not(.on) *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#s-espera *,#s-espera *::before{animation:none!important}}
 #pista{position:fixed;left:50%;bottom:5%;translate:-50% 0;z-index:20;padding:9px 18px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:600 16px system-ui,Segoe UI,Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .5s}
 #pista.on{opacity:1}
 #pista kbd{font:inherit;border:1px solid #fff9;border-radius:6px;padding:1px 8px;margin-right:6px}
@@ -45,6 +69,18 @@ const $ = id => document.getElementById(id);
 const S = {};
 ['prog', 'cam1', 'cam2', 'cam3'].forEach(k => { const d = document.createElement('div'); d.className = 'src'; d.id = 's-' + k; d.innerHTML = '<video autoplay playsinline muted disablepictureinpicture tabindex="-1"></video>' + CRUZ; $('esc').appendChild(d); S[k] = d; });
 { const d = document.createElement('div'); d.className = 'src con'; d.id = 's-letras'; $('esc').appendChild(d); S.letras = d; }
+{ const d = document.createElement('div'); d.className = 'src con'; d.id = 's-espera';
+  d.innerHTML = '<div class="luz l1"></div><div class="luz l2"></div><div class="luz l3"></div><div class="grano"></div><div class="caja"><div class="anillo"><img alt="" hidden></div><div class="t1"></div><div class="t2"></div><div class="pts"><i></i><i></i><i></i></div></div>';
+  $('esc').appendChild(d); S.espera = d; }
+let espFirma = '';
+function espera(x) {      // logo y textos de la pantalla de espera; al cambiar el texto se vuelve a ver su entrada
+  x = x || {}; const d = S.espera, im = d.querySelector('img'), logo = typeof x.logo === 'string' && /^data:image\//.test(x.logo) ? x.logo : '';
+  const t1 = String(x.t1 == null ? 'Bienvenidos' : x.t1), t2 = String(x.t2 || ''), f = logo.length + '|' + t1 + '|' + t2;
+  if (f === espFirma) return; espFirma = f;
+  if (im.getAttribute('src') !== logo) { if (logo) im.src = logo; else im.removeAttribute('src'); }
+  im.hidden = !logo; d.querySelector('.anillo').hidden = !logo;
+  for (const [k, v] of [['.t1', t1], ['.t2', t2]]) { const e = d.querySelector(k); e.textContent = v; e.hidden = !v.trim(); e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; }
+}
 function letras() {
   let f = S.letras.firstChild;
   if (!f) { f = document.createElement('iframe'); f.title = 'Yupaletras'; f.allow = 'autoplay; fullscreen'; f.src = '../yupaletras/proyector.html'; S.letras.appendChild(f); }
@@ -64,6 +100,7 @@ window.ypRecibir = e => {
   // Solo se conecta lo que se ve: un video escondido no gasta
   for (const k of ['prog', 'cam1', 'cam2', 'cam3']) video(k, vis.includes(k) ? (k === 'prog' ? F.prog : cam(+k[3])) : null);
   if (vis.includes('letras') || espacio) letras();
+  espera(e.espera);
   for (const k in S) {
     const i = vis.indexOf(k); S[k].classList.toggle('on', i >= 0);
     if (i >= 0) { const [x, y, w, h] = z[i]; Object.assign(S[k].style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' }); }
