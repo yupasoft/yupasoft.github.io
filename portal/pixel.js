@@ -16,7 +16,7 @@
   const ORDEN = ['quieto', 'piensa', 'ok', 'quieto', 'senalaizq', 'celebra', 'saludo', 'quieto', 'arriba', 'senala', 'ok', 'arribaizq'];
   const calma = matchMedia('(prefers-reduced-motion: reduce)');
   const css = document.createElement('style');
-  css.textContent = '#yupaPixel{position:fixed;right:12px;bottom:10px;z-index:24;width:88px;aspect-ratio:200/214;cursor:pointer;border:0;padding:0;margin:0;background:none;transition:translate .45s cubic-bezier(.3,1.2,.5,1),opacity .25s}' +
+  css.textContent = '#yupaPixel{position:fixed;right:12px;bottom:10px;z-index:24;width:112px;aspect-ratio:200/214;cursor:pointer;border:0;padding:0;margin:0;background:none;transition:translate .45s cubic-bezier(.3,1.2,.5,1),opacity .25s}' +
     '#yupaPixel[hidden]{display:none!important}#yupaPixel.encima{opacity:.3;pointer-events:none}#yupaPixel:hover>i{animation-duration:1.2s}#yupaPixel:focus-visible{outline:3px solid #F2A93B;outline-offset:2px;border-radius:14px}' +
     '#yupaPixel>i{display:block;width:100%;height:100%;background:url("' + IMG + '") 0 0/400% 900% no-repeat;transform-origin:50% 100%;animation:yupaFlota 3.2s ease-in-out infinite}' +
     '#yupaPixel.quieta>i{animation:none}' +

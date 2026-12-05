@@ -14,7 +14,7 @@
   const BASE = new URL('./', document.currentScript.src).href, IMG = BASE + 'pixel.webp';
   const POSES = ['saludo', 'senala', 'senalaizq', 'arriba', 'arribaizq', 'ok', 'piensa', 'celebra', 'quieto'];
   const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PW = 92, PH = Math.round(PW * 214 / 200), SEP = 6;
+  const PW = 116, PH = Math.round(PW * 214 / 200), SEP = 6;
   const NOMBRES = { yupavideo: 'Yupavideo', yupaletras: 'Yupaletras', finanzas: 'Finanzas', inventario: 'Inventario', 'probador-celular': 'Probador de celular', portal: 'Portal' };
   const CSS = `
 #ygMenu{position:fixed;right:14px;bottom:118px;z-index:2147483001;width:min(340px,calc(100vw - 28px));max-height:min(72vh,580px);display:flex;flex-direction:column;background:#0C1A2E;color:#F3F5F7;border:2px solid #2ED3B7;border-radius:18px 18px 6px 18px;box-shadow:0 18px 50px rgba(0,0,0,.45);font:500 14px/1.4 Inter,system-ui,sans-serif;animation:ygEntra .25s ease-out;text-align:left}

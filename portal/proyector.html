@@ -21,27 +21,27 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .src iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 /* Sin nada proyectado: noche azul con luces suaves que se mueven y la cruz blanca con un brillo turquesa que respira.
    Sin textos ni botones. (Christian la pidió «más llamativa» el 2026-12-05; antes era la cruz al 6 % sobre azul liso) */
-.cruz{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;container-type:size;background:radial-gradient(120% 90% at 50% 45%,#16305A 0%,#0C1A2E 58%,#070F1C 100%)}
-.cruz::before,.cruz::after{content:'';position:absolute;border-radius:50%;filter:blur(7cqmin);mix-blend-mode:screen;pointer-events:none}
-.cruz::before{width:72cqmin;height:72cqmin;left:-16cqmin;top:-22cqmin;background:#2ED3B7;opacity:.17;animation:czA 24s ease-in-out infinite alternate}
-.cruz::after{width:62cqmin;height:62cqmin;right:-16cqmin;bottom:-24cqmin;background:#F2A93B;opacity:.14;animation:czB 28s ease-in-out infinite alternate}
+/* Fondo de noche, el mismo en la pantalla de espera y en la de la cruz (pedido de Christian, 2026-12-05: «el fondo igual, que solo cambie
+   la cruz o las palabras»): azul de noche, tres luces que se mueven y puntitos. Va al compás del reloj (compas()): al pasar de una pantalla a
+   otra, aquí o en la ventana de Yupaletras, el fondo sigue donde estaba. Yupavideo dibuja el mismo en su placa (dibujarNoche). */
+.noche{container-type:size;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#16305A 0%,#0C1A2E 55%,#070F1C 100%)}
+.noche>.luz{position:absolute;border-radius:50%;filter:blur(8cqmin);mix-blend-mode:screen;pointer-events:none}
+.noche>.l1{width:70cqmin;height:70cqmin;left:-12cqmin;top:-18cqmin;background:#2ED3B7;opacity:.28;animation:espA 22s ease-in-out infinite alternate}
+.noche>.l2{width:60cqmin;height:60cqmin;right:-14cqmin;bottom:-20cqmin;background:#F2A93B;opacity:.22;animation:espB 26s ease-in-out infinite alternate}
+.noche>.l3{width:50cqmin;height:50cqmin;left:40%;top:55%;background:#5B7CFF;opacity:.2;animation:espA 30s ease-in-out infinite alternate-reverse}
+.noche>.grano{position:absolute;inset:0;pointer-events:none;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/4cqmin 4cqmin;mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 75%);animation:espG 40s linear infinite}
+@keyframes espA{to{transform:translate(18cqmin,14cqmin) scale(1.15)}}
+@keyframes espB{to{transform:translate(-16cqmin,-12cqmin) scale(1.1)}}
+@keyframes espG{to{background-position:4cqmin 40cqmin}}
+.cruz{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .cruz .halo{position:absolute;width:64cqmin;height:64cqmin;border-radius:50%;background:radial-gradient(circle,rgba(46,211,183,.3),rgba(46,211,183,.08) 45%,transparent 68%);animation:czH 7s ease-in-out infinite}
-.cruz svg{position:relative;display:block;width:min(100cqw,100cqh);height:min(100cqw,100cqh);filter:drop-shadow(0 0 1.8cqmin rgba(46,211,183,.75)) drop-shadow(0 0 .5cqmin rgba(255,255,255,.6));animation:czR 7s ease-in-out infinite}
-@keyframes czA{to{transform:translate(20cqmin,14cqmin) scale(1.12)}}
-@keyframes czB{to{transform:translate(-16cqmin,-12cqmin) scale(1.1)}}
+.cruz svg{position:relative;z-index:1;display:block;width:min(100cqw,100cqh);height:min(100cqw,100cqh);filter:drop-shadow(0 0 1.8cqmin rgba(46,211,183,.75)) drop-shadow(0 0 .5cqmin rgba(255,255,255,.6));animation:czR 7s ease-in-out infinite}
 @keyframes czH{0%,100%{transform:scale(.92);opacity:.75}50%{transform:scale(1.08);opacity:1}}
 @keyframes czR{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.68;transform:scale(1.03)}}
-@media (prefers-reduced-motion:reduce){.cruz *,.cruz::before,.cruz::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.cruz *,.noche>*{animation:none!important}}
 .src:not(.on) .cruz,.src:not(.on) .cruz *{animation-play-state:paused}
-.src:not(.on) .cruz::before,.src:not(.on) .cruz::after{animation-play-state:paused}
 .src.con .sin{display:none}
 /* Pantalla de espera: azul de la noche con luces suaves que se mueven, el logo que respira y los textos. Todo crece con su espacio. */
-#s-espera{container-type:size;background:radial-gradient(120% 90% at 50% 40%,#16305A 0%,#0C1A2E 55%,#070F1C 100%)}
-#s-espera .luz{position:absolute;border-radius:50%;filter:blur(8cqmin);opacity:.55;mix-blend-mode:screen}
-#s-espera .l1{width:70cqmin;height:70cqmin;left:-12cqmin;top:-18cqmin;background:#2ED3B7;opacity:.28;animation:espA 22s ease-in-out infinite alternate}
-#s-espera .l2{width:60cqmin;height:60cqmin;right:-14cqmin;bottom:-20cqmin;background:#F2A93B;opacity:.22;animation:espB 26s ease-in-out infinite alternate}
-#s-espera .l3{width:50cqmin;height:50cqmin;left:40%;top:55%;background:#5B7CFF;opacity:.2;animation:espA 30s ease-in-out infinite alternate-reverse}
-#s-espera .grano{position:absolute;inset:0;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/4cqmin 4cqmin;mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 75%);animation:espG 40s linear infinite}
 #s-espera .caja{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqmin;padding:6cqmin;text-align:center;color:#F4F7FA;font-family:Sora,'Segoe UI',system-ui,sans-serif}
 #s-espera .anillo{position:relative;display:grid;place-items:center}
 #s-espera .anillo::before{content:'';position:absolute;inset:-6cqmin;border-radius:50%;background:radial-gradient(circle,#2ED3B733 0,transparent 65%);animation:espR 6s ease-in-out infinite}
@@ -51,9 +51,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #s-espera .pts{display:flex;gap:1.6cqmin}
 #s-espera .pts i{width:1.3cqmin;height:1.3cqmin;border-radius:50%;background:#2ED3B7;animation:espP 1.6s ease-in-out infinite}
 #s-espera .pts i:nth-child(2){animation-delay:.2s;background:#F4F7FA}#s-espera .pts i:nth-child(3){animation-delay:.4s;background:#F2A93B}
-@keyframes espA{to{transform:translate(18cqmin,14cqmin) scale(1.15)}}
-@keyframes espB{to{transform:translate(-16cqmin,-12cqmin) scale(1.1)}}
-@keyframes espG{to{background-position:4cqmin 40cqmin}}
 @keyframes espR{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes espT{from{opacity:0;transform:translateY(2cqmin)}to{opacity:1;transform:none}}
 @keyframes espP{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-.8cqmin)}}
@@ -72,17 +69,20 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 <div id="pista" aria-hidden="true"><kbd>F11</kbd>pantalla completa</div>
 <script>
 'use strict';
-const CRUZ = '<div class="sin cruz"><div class="halo"></div><svg viewBox="0 0 1300 1300" aria-hidden="true"><path fill="#fff" d="M610 340h80v180h145v80H690v360h-80V600H465v-80h145z"/></svg></div>';
+const CRUZ = '<div class="sin cruz noche"><div class="luz l1"></div><div class="luz l2"></div><div class="luz l3"></div><div class="grano"></div><div class="halo"></div><svg viewBox="0 0 1300 1300" aria-hidden="true"><path fill="#fff" d="M610 340h80v180h145v80H690v360h-80V600H465v-80h145z"/></svg></div>';
 const G = { '1': [[0,0,100,100]], '2': [[0,0,50,100],[50,0,50,100]], '2g': [[0,0,66.6667,100],[66.6667,0,33.3333,100]],
   '3': [[0,0,66.6667,100],[66.6667,0,33.3333,50],[66.6667,50,33.3333,50]], '3c': [[0,0,33.3333,100],[33.3333,0,33.3334,100],[66.6667,0,33.3333,100]] };
 const $ = id => document.getElementById(id);
 const S = {};
 ['prog', 'cam1', 'cam2', 'cam3'].forEach(k => { const d = document.createElement('div'); d.className = 'src'; d.id = 's-' + k; d.innerHTML = '<video autoplay playsinline muted disablepictureinpicture tabindex="-1"></video>' + CRUZ; $('esc').appendChild(d); S[k] = d; });
 { const d = document.createElement('div'); d.className = 'src con'; d.id = 's-letras'; $('esc').appendChild(d); S.letras = d; }
-{ const d = document.createElement('div'); d.className = 'src con'; d.id = 's-espera';
+{ const d = document.createElement('div'); d.className = 'src con noche'; d.id = 's-espera';
   d.innerHTML = '<div class="luz l1"></div><div class="luz l2"></div><div class="luz l3"></div><div class="grano"></div><div class="caja"><div class="anillo"><img alt="" hidden></div><div class="t1"></div><div class="t2"></div><div class="pts"><i></i><i></i><i></i></div></div>';
   $('esc').appendChild(d); S.espera = d; }
 let espFirma = '';
+// El fondo de noche al compás del reloj: misma hora, mismo lugar de las luces y los puntitos (en esta ventana, en la de Yupaletras y en la placa de Yupavideo)
+function compas() { try { document.querySelectorAll('.noche>.luz,.noche>.grano').forEach(e => e.getAnimations().forEach(a => { const t = Date.now(); if (Math.abs((a.currentTime || 0) - t) > 60) a.currentTime = t; })); } catch (e) { } }
+setInterval(compas, 2000);
 function espera(x) {      // logo y textos de la pantalla de espera; al cambiar el texto se vuelve a ver su entrada
   x = x || {}; const d = S.espera, im = d.querySelector('img'), logo = typeof x.logo === 'string' && /^data:image\//.test(x.logo) ? x.logo : '';
   const t1 = String(x.t1 == null ? 'Bienvenidos' : x.t1), t2 = String(x.t2 || ''), f = logo.length + '|' + t1 + '|' + t2;
@@ -100,7 +100,7 @@ function video(k, flujo) {
   const d = S[k], v = d.firstChild, hay = !!(flujo && flujo.getVideoTracks().some(t => t.readyState === 'live'));
   d.classList.toggle('con', hay);
   const n = hay ? flujo : null;
-  if (v.srcObject !== n) { v.srcObject = n; if (n) v.play().catch(() => { }); }
+  if (v.srcObject !== n) { v.srcObject = n; if (n) v.play().catch(() => { }); requestAnimationFrame(compas); }
 }
 let sonDe = null, dueno = null, espacio = false;
 window.ypRecibir = e => {
@@ -120,6 +120,7 @@ window.ypRecibir = e => {
   const a = $('son'), pista = F.prog ? F.prog.getAudioTracks()[0] || null : null;
   if (pista !== sonDe) { sonDe = pista; a.srcObject = pista ? new MediaStream([pista]) : null; }
   a.muted = !e.son; if (e.son && a.srcObject) a.play().catch(() => { });
+  requestAnimationFrame(compas);
 };
 // «Mostrar una ventana» de Yupaletras entrega su imagen aquí; se pasa al marco de las letras
 Object.defineProperty(window, 'ylVentana', { get() { try { const w = letras(); return typeof w.ylVentana === 'function' ? (f, k) => w.ylVentana(f, k) : undefined; } catch (e) { return undefined; } } });
