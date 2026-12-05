@@ -57,8 +57,16 @@ body{display:flex}
 @keyframes entra{from{opacity:0;transform:translateX(-18px)}}
 #lado svg.lg>rect[fill^="#"],#iso rect[fill^="#"]{transform-box:fill-box;transform-origin:center;animation:ficha 5.6s ease-in-out infinite both;animation-delay:calc(var(--n)*.16s)}
 @keyframes ficha{0%,82%,100%{opacity:1;scale:1}91%{opacity:.4;scale:.84}}
-html[data-tema="claro"] #lado svg:is(.lg,.iso) [stroke="#FFFFFF"],html[data-tema="claro"] #iso [stroke="#fff"]{stroke:#0C1A2E}
-html[data-tema="claro"] #lado svg.lg g[stroke="#2ED3B7"]{stroke:#0F9D86}
+/* En claro el panel va en azul marino, como la barra de arriba de cada herramienta (pedido de Christian, 2026-12-05: «en modo claro no coincide»):
+   barra y panel forman un solo marco y el contenido queda claro. Adentro valen los colores del oscuro, con las superficies en azul marino (como en tema.css) */
+html[data-tema="claro"] #lado{
+  --bg:#0C1A2E; --card:#16263D; --card2:#1E3250; --bd:#2F4666; --tx:#F3F5F7; --mute:#B2C0D2;
+  --acc:#2ED3B7; --acc-tx:#0C1A2E; --amb:#F2A93B; --mal:#FF7A70;
+  --panel:#16263D; --panel-2:#1E3250; --borde:#2F4666; --gris:#B2C0D2; --gris-osc:#93A4BA; --texto:#F3F5F7; --fuerte:#FFFFFF;
+  --linea:rgba(255,255,255,.10); --hover:rgba(255,255,255,.08); --turq-t:#2ED3B7; --ambar-t:#F2A93B; --rojo-t:#FF8A80;
+  --panel2:#1E3250; --txt:#F3F5F7; --sub:#B2C0D2; --campo:#0A1626; --campo2:#10213A; --hov:#27406A;
+  color-scheme:dark; background:#0C1A2E; color:#F3F5F7; border-right-color:transparent; box-shadow:6px 0 22px -12px rgba(12,26,46,.55)
+}
 /* Con algo en vivo el panel se queda quieto: todo el equipo para el video */
 .calmo #lado *,.calmo #lado *::before,.calmo #lado *::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){#lado,#lado *,#lado *::before,#lado *::after,#luz::before,#luz::after{animation:none!important;transition:none!important}}
